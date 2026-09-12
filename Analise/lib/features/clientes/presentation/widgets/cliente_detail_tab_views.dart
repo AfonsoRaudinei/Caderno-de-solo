@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:soloforte/features/clientes/presentation/utils/cliente_analise_entrada_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:soloforte/core/constants/app_routes.dart';
@@ -295,9 +296,11 @@ class ClienteDetailAnalisesTab extends ConsumerStatefulWidget {
   const ClienteDetailAnalisesTab({
     super.key,
     required this.clienteId,
+    required this.clienteNome,
   });
 
   final String clienteId;
+  final String clienteNome;
 
   @override
   ConsumerState<ClienteDetailAnalisesTab> createState() =>
@@ -324,10 +327,31 @@ class _ClienteDetailAnalisesTabState
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            'Nenhuma análise vinculada a este cliente.\nImporte um laudo PDF e selecione este cliente na hierarquia.',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.body.copyWith(color: palette.textSecondary),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Nenhuma análise vinculada a este cliente.\n'
+                'Importe um laudo PDF ou insira os dados manualmente.',
+                textAlign: TextAlign.center,
+                style:
+                    AppTextStyles.body.copyWith(color: palette.textSecondary),
+              ),
+              const SizedBox(height: 16),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: AppButtonText(
+                  label: '+ Adicionar Análise',
+                  onPressed: () => showClienteAnaliseEntradaSheet(
+                    context,
+                    ref,
+                    clienteId: widget.clienteId,
+                    clienteNome: widget.clienteNome,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       );

@@ -1,10 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:latlong2/latlong.dart' show Distance, LatLng;
+import 'package:latlong2/latlong.dart';
 import 'package:soloforte/core/theme/app_colors.dart';
 import 'package:soloforte/core/theme/app_text_styles.dart';
 import 'package:soloforte/core/theme/app_theme.dart';
@@ -13,7 +11,6 @@ import 'package:soloforte/features/analise/application/providers/analise_provide
 import 'package:soloforte/features/analise/domain/entities/analise_solo.dart';
 import 'package:soloforte/features/analise/domain/usecases/calcular_derivados_analise.dart';
 import 'package:soloforte/features/mapa/domain/map_engine.dart';
-import 'package:soloforte/features/mapa/presentation/widgets/ferramentas_desenho_bottom_sheet.dart';
 import 'package:soloforte/features/mapa/providers/map_engine_provider.dart';
 import 'package:soloforte/features/mapa/providers/mapa_analise_provider.dart';
 
@@ -44,16 +41,7 @@ class _MapaPageState extends ConsumerState<MapaPage> {
   MapPin? _selectedPin;
   String? _focusAnaliseId;
   bool _focusRequestHandled = false;
-  bool _isEditingPolygon = false;
-  MapDrawingMode _drawingMode = MapDrawingMode.none;
   LatLng? _selectedLocation;
-  final List<LatLng> _polygonDraft = <LatLng>[];
-  final List<LatLng> _freehandDraft = <LatLng>[];
-  final List<MapPolyline> _confirmedPolylines = <MapPolyline>[];
-  final List<LatLng> _redoStack = <LatLng>[];
-  bool _isDrawingFreehand = false;
-  static final _distance = Distance();
-  static const _freehandMinStepMeters = 2.0;
 
   @override
   void initState() {
@@ -91,17 +79,6 @@ class _MapaPageState extends ConsumerState<MapaPage> {
     _tryFocusRequestedPin(pins);
     _clearSelectionWhenPinIsRemoved(pins);
 
-    final isDrawing = _isEditingPolygon || _drawingMode != MapDrawingMode.none;
-    final draftPolylines = _freehandDraft.length >= 2
-        ? [
-            MapPolyline(
-              id: 'freehand-draft',
-              points: List<LatLng>.unmodifiable(_freehandDraft),
-              editable: true,
-            ),
-          ]
-        : const <MapPolyline>[];
-
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Stack(
@@ -112,35 +89,9 @@ class _MapaPageState extends ConsumerState<MapaPage> {
               zoom: _initialZoom,
               pins: pins,
               controller: _controller,
-              polygons: _polygonDraft.isEmpty
-                  ? const <MapPolygon>[]
-                  : [
-                      MapPolygon(
-                        id: 'draft',
-                        points: List<LatLng>.unmodifiable(_polygonDraft),
-                        editable: _isEditingPolygon &&
-                            _drawingMode == MapDrawingMode.polygon,
-                      ),
-                    ],
-              polylines: [
-                ..._confirmedPolylines,
-                ...draftPolylines,
-              ],
-              drawingMode: _drawingMode,
               onCameraChanged: _onCameraChanged,
               onMapTap: widget.selectionMode
                   ? (point) => _onMapTapSelection(point, targetAnalise)
-                  : (_isEditingPolygon && _drawingMode == MapDrawingMode.polygon
-                      ? _onMapTapEditing
-                      : null),
-              onDrawPointerDown: _drawingMode == MapDrawingMode.freehand
-                  ? _onFreehandPointerDown
-                  : null,
-              onDrawPointerMove: _drawingMode == MapDrawingMode.freehand
-                  ? _onFreehandPointerMove
-                  : null,
-              onDrawPointerUp: _drawingMode == MapDrawingMode.freehand
-                  ? _onFreehandPointerUp
                   : null,
               onPinTap: _onPinTap,
               selectedPinId: _selectedPin?.id,
@@ -169,47 +120,6 @@ class _MapaPageState extends ConsumerState<MapaPage> {
               ),
             ),
           ],
-          if (isDrawing && !widget.selectionMode) ...[
-            Positioned(
-              top: MediaQuery.paddingOf(context).top + 14,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: _EditingBadge(
-                  text: _drawingMode == MapDrawingMode.freehand
-                      ? 'Desenhando livre'
-                      : 'Editando vertices',
-                  vertexCount: _drawingMode == MapDrawingMode.freehand
-                      ? _freehandDraft.length
-                      : _polygonDraft.length,
-                ),
-              ),
-            ),
-            if (_drawingMode == MapDrawingMode.polygon)
-              Positioned(
-                left: 18,
-                top: MediaQuery.paddingOf(context).top + 82,
-                child: _AreaBadge(areaHa: _polygonAreaHa(_polygonDraft)),
-              ),
-            Positioned(
-              right: 18,
-              bottom: MediaQuery.paddingOf(context).bottom + 96,
-              child: _EditingActions(
-                canConfirm: _drawingMode == MapDrawingMode.freehand
-                    ? _freehandDraft.length >= 2
-                    : _polygonDraft.length >= 3,
-                canUndo: _drawingMode == MapDrawingMode.freehand
-                    ? _freehandDraft.isNotEmpty
-                    : _polygonDraft.isNotEmpty,
-                canRedo: _drawingMode == MapDrawingMode.polygon &&
-                    _redoStack.isNotEmpty,
-                onConfirm: _confirmarDesenho,
-                onUndo: _desfazerDesenho,
-                onRedo: _refazerVertice,
-                onCancel: _cancelarDesenho,
-              ),
-            ),
-          ],
           Positioned(
             top: MediaQuery.paddingOf(context).top + 12,
             right: 14,
@@ -221,10 +131,6 @@ class _MapaPageState extends ConsumerState<MapaPage> {
                 ),
                 const SizedBox(height: 10),
                 _MapLocationButton(onPressed: _centralizarUsuario),
-                if (!widget.selectionMode) ...[
-                  const SizedBox(height: 10),
-                  _MapEditButton(onPressed: _abrirFerramentasDesenho),
-                ],
               ],
             ),
           ),
@@ -247,7 +153,7 @@ class _MapaPageState extends ConsumerState<MapaPage> {
                 isError: true,
               ),
             ),
-          if (_selectedPin != null && !isDrawing && !widget.selectionMode)
+          if (_selectedPin != null && !widget.selectionMode)
             Positioned(
               left: 0,
               right: 0,
@@ -295,9 +201,7 @@ class _MapaPageState extends ConsumerState<MapaPage> {
   }
 
   void _onPinTap(MapPin pin) {
-    if (_drawingMode != MapDrawingMode.none ||
-        _isEditingPolygon ||
-        widget.selectionMode) {
+    if (widget.selectionMode) {
       return;
     }
     const focusZoom = 11.5;
@@ -312,63 +216,6 @@ class _MapaPageState extends ConsumerState<MapaPage> {
         _cameraZoom = focusZoom;
       }
     });
-  }
-
-  void _onMapTapEditing(LatLng point) {
-    setState(() {
-      _polygonDraft.add(point);
-      _redoStack.clear();
-    });
-  }
-
-  Future<void> _abrirFerramentasDesenho() async {
-    final mode = await FerramentasDesenhoBottomSheet.show(context);
-    if (!mounted || mode == null) {
-      return;
-    }
-    setState(() {
-      _drawingMode = mode;
-      _isEditingPolygon = true;
-      _selectedPin = null;
-      _polygonDraft.clear();
-      _freehandDraft.clear();
-      _redoStack.clear();
-      _isDrawingFreehand = false;
-    });
-  }
-
-  void _onFreehandPointerDown(LatLng point) {
-    setState(() {
-      _isDrawingFreehand = true;
-      _freehandDraft
-        ..clear()
-        ..add(point);
-      _redoStack.clear();
-    });
-  }
-
-  void _onFreehandPointerMove(LatLng point) {
-    if (!_isDrawingFreehand) {
-      return;
-    }
-    if (_freehandDraft.isNotEmpty) {
-      final last = _freehandDraft.last;
-      if (_distance(last, point) < _freehandMinStepMeters) {
-        return;
-      }
-    }
-    setState(() => _freehandDraft.add(point));
-  }
-
-  void _onFreehandPointerUp(LatLng point) {
-    if (!_isDrawingFreehand) {
-      return;
-    }
-    if (_freehandDraft.isEmpty ||
-        _distance(_freehandDraft.last, point) >= _freehandMinStepMeters) {
-      setState(() => _freehandDraft.add(point));
-    }
-    setState(() => _isDrawingFreehand = false);
   }
 
   void _onMapTapSelection(LatLng point, AnaliseSolo? targetAnalise) {
@@ -389,75 +236,6 @@ class _MapaPageState extends ConsumerState<MapaPage> {
       return;
     }
     Navigator.of(context).pop(selected);
-  }
-
-  void _desfazerDesenho() {
-    if (_drawingMode == MapDrawingMode.freehand) {
-      if (_freehandDraft.isEmpty) {
-        return;
-      }
-      setState(() => _freehandDraft.removeLast());
-      return;
-    }
-    _desfazerVertice();
-  }
-
-  void _desfazerVertice() {
-    if (_polygonDraft.isEmpty) {
-      return;
-    }
-    setState(() => _redoStack.add(_polygonDraft.removeLast()));
-  }
-
-  void _refazerVertice() {
-    if (_redoStack.isEmpty) {
-      return;
-    }
-    setState(() => _polygonDraft.add(_redoStack.removeLast()));
-  }
-
-  void _cancelarDesenho() {
-    setState(() {
-      _isEditingPolygon = false;
-      _drawingMode = MapDrawingMode.none;
-      _polygonDraft.clear();
-      _freehandDraft.clear();
-      _redoStack.clear();
-      _isDrawingFreehand = false;
-    });
-  }
-
-  void _confirmarDesenho() {
-    if (_drawingMode == MapDrawingMode.freehand) {
-      if (_freehandDraft.length < 2) {
-        return;
-      }
-      setState(() {
-        _confirmedPolylines.add(
-          MapPolyline(
-            id: 'freehand-${DateTime.now().millisecondsSinceEpoch}',
-            points: List<LatLng>.unmodifiable(_freehandDraft),
-          ),
-        );
-        _isEditingPolygon = false;
-        _drawingMode = MapDrawingMode.none;
-        _freehandDraft.clear();
-        _isDrawingFreehand = false;
-      });
-      return;
-    }
-    _confirmarEdicaoPoligono();
-  }
-
-  void _confirmarEdicaoPoligono() {
-    if (_polygonDraft.length < 3) {
-      return;
-    }
-    setState(() {
-      _isEditingPolygon = false;
-      _drawingMode = MapDrawingMode.none;
-      _redoStack.clear();
-    });
   }
 
   String? _normalizeAnaliseId(String? id) {
@@ -569,265 +347,6 @@ class _MapaPageState extends ConsumerState<MapaPage> {
       _cameraCenter = centroUsuario;
       _cameraZoom = zoomUsuario;
     });
-  }
-}
-
-double _polygonAreaHa(List<LatLng> points) {
-  if (points.length < 3) {
-    return 0;
-  }
-
-  final refLatRad = points.map((p) => p.latitude).reduce((a, b) => a + b) /
-      points.length *
-      math.pi /
-      180;
-  const metersPerDegreeLat = 111320.0;
-  final metersPerDegreeLng = metersPerDegreeLat * math.cos(refLatRad);
-
-  final projected = points
-      .map(
-        (p) => Offset(
-          p.longitude * metersPerDegreeLng,
-          p.latitude * metersPerDegreeLat,
-        ),
-      )
-      .toList(growable: false);
-
-  var area = 0.0;
-  for (var i = 0; i < projected.length; i++) {
-    final current = projected[i];
-    final next = projected[(i + 1) % projected.length];
-    area += current.dx * next.dy - next.dx * current.dy;
-  }
-  return area.abs() / 2 / 10000;
-}
-
-class _EditingBadge extends StatelessWidget {
-  const _EditingBadge({
-    required this.text,
-    required this.vertexCount,
-  });
-
-  final String text;
-  final int vertexCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.appPalette;
-    final onAccent = palette.isDark ? palette.textPrimary : palette.cardStrong;
-
-    return Material(
-      color: palette.accent,
-      elevation: 4,
-      borderRadius: BorderRadius.circular(28),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.location_on_rounded, color: onAccent, size: 20),
-            const SizedBox(width: 10),
-            Text(
-              '$text · $vertexCount',
-              style: TextStyle(
-                color: onAccent,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AreaBadge extends StatelessWidget {
-  const _AreaBadge({required this.areaHa});
-
-  final double areaHa;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.appPalette;
-    final overlayColor = palette.isDark
-        ? palette.cardStrong.withValues(alpha: 0.95)
-        : palette.textPrimary.withValues(alpha: 0.88);
-    final overlayText =
-        palette.isDark ? palette.textPrimary : palette.cardStrong;
-
-    return Material(
-      color: overlayColor,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${areaHa.toStringAsFixed(areaHa >= 100 ? 0 : 2)} ha',
-              style: TextStyle(
-                color: overlayText,
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: const [
-                _UnitChip(label: 'ha', active: true),
-                SizedBox(width: 6),
-                _UnitChip(label: 'm2'),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _UnitChip extends StatelessWidget {
-  const _UnitChip({
-    required this.label,
-    this.active = false,
-  });
-
-  final String label;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.appPalette;
-    final onAccent = palette.isDark ? palette.textPrimary : palette.cardStrong;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: active ? AppColors.success : palette.surfaceAlt,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: active ? onAccent : palette.textSecondary,
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EditingActions extends StatelessWidget {
-  const _EditingActions({
-    required this.canConfirm,
-    required this.canUndo,
-    required this.canRedo,
-    required this.onConfirm,
-    required this.onUndo,
-    required this.onRedo,
-    required this.onCancel,
-  });
-
-  final bool canConfirm;
-  final bool canUndo;
-  final bool canRedo;
-  final VoidCallback onConfirm;
-  final VoidCallback onUndo;
-  final VoidCallback onRedo;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.appPalette;
-    final panelColor = palette.isDark
-        ? palette.cardStrong.withValues(alpha: 0.95)
-        : palette.textPrimary.withValues(alpha: 0.9);
-
-    return Material(
-      color: panelColor,
-      borderRadius: BorderRadius.circular(34),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _RoundActionButton(
-              icon: Icons.check_rounded,
-              color: AppColors.success,
-              onPressed: canConfirm ? onConfirm : null,
-              tooltip: 'Confirmar desenho',
-            ),
-            const SizedBox(height: 10),
-            _RoundActionButton(
-              icon: Icons.undo_rounded,
-              color: palette.textSecondary,
-              onPressed: canUndo ? onUndo : null,
-              tooltip: 'Desfazer vertice',
-            ),
-            const SizedBox(height: 10),
-            _RoundActionButton(
-              icon: Icons.redo_rounded,
-              color: palette.textSecondary,
-              onPressed: canRedo ? onRedo : null,
-              tooltip: 'Refazer vertice',
-            ),
-            const SizedBox(height: 10),
-            _RoundActionButton(
-              icon: Icons.close_rounded,
-              color: AppColors.error,
-              onPressed: onCancel,
-              tooltip: 'Cancelar desenho',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RoundActionButton extends StatelessWidget {
-  const _RoundActionButton({
-    required this.icon,
-    required this.color,
-    required this.tooltip,
-    this.onPressed,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.appPalette;
-    final iconColor = palette.isDark ? palette.textPrimary : palette.cardStrong;
-
-    return Opacity(
-      opacity: onPressed == null ? 0.45 : 1,
-      child: Tooltip(
-        message: tooltip,
-        child: Material(
-          color: color,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onPressed,
-            customBorder: const CircleBorder(),
-            child: SizedBox(
-              width: 58,
-              height: 58,
-              child: Icon(icon, color: iconColor, size: 34),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 
@@ -1567,21 +1086,6 @@ class _MapLocationButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _MapEditButton extends StatelessWidget {
-  const _MapEditButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return _RoundMapButton(
-      tooltip: 'Ferramentas de desenho',
-      icon: Icons.draw_rounded,
-      onPressed: onPressed,
     );
   }
 }

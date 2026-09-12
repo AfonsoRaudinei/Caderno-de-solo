@@ -30,7 +30,7 @@ void main() {
       );
       expect(
         AppRoutes.clienteDetalheComAbaPath('c1', tab: 'analises'),
-        '/clientes/c1/analises',
+        '/clientes/c1?tab=analises',
       );
       expect(
         AppRoutes.clienteDetalheComAbaPath('c1', tab: 'talhoes'),

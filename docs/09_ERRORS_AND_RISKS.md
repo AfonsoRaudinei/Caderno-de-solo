@@ -1,7 +1,7 @@
 # 09 — Erros, riscos e conflitos conhecidos
 
 > **Status:** 🔄 itens identificados e em monitoramento para evitar regressões.
-> **Atualizado em:** 2026-03-18
+> **Atualizado em:** 2026-09-12
 
 ## 1. Documentação duplicada / divergente
 
@@ -42,3 +42,9 @@
 2. Criar plano de migração de schema Firestore (v1 -> v2) com fallback de leitura.
 3. Versionar `firestore.rules` com validação de ownership (`request.auth.uid`).
 4. Formalizar estratégia de data source por ambiente (mock vs Firestore).
+
+## 7. Módulo Clientes — swipe e diálogos (2026-09-12)
+
+- **`flutter_slidable`:** adicionado para ações de swipe na lista de clientes (Excluir / Editar / Compartilhar token). Sem padrão local reutilizável (Histórico não tinha swipe real); custom com 3 botões reimplementaria gesto/snap/overscroll.
+- **`AppDestructiveConfirmDialog`:** helper novo em `core/widgets/`; usado apenas no fluxo de swipe nesta entrega. **Pendência:** migrar os 3 diálogos duplicados em `cliente_detail_screen.dart`, `cliente_form_screen.dart` e `historico_detalhe_screen.dart` para o helper numa entrega futura (evita regressão fora do escopo original).
+- **`02_FOLDER_STRUCTURE.md`:** linha do Histórico corrigida — exclusão no detalhe, não swipe na lista.

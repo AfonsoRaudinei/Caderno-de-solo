@@ -362,13 +362,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                       GoRoute(
                         path: 'analises',
-                        builder: (context, state) {
+                        redirect: (context, state) {
                           final clienteId = state.pathParameters['id']!;
-                          return ClienteDetailScreen(
-                            key: ValueKey('cliente-detail-$clienteId-analises'),
-                            clienteId: clienteId,
-                            initialTab: ClienteDetailTab.analises,
-                          );
+                          return '${AppRoutes.clienteDetalhePath(clienteId)}?'
+                              '${AppRoutes.clienteTabQuery}=analises';
                         },
                       ),
                       GoRoute(

@@ -1,6 +1,6 @@
 name: soloforte
 description: App profissional de análise e recomendação de fertilidade de solo.
-version: 1.0.1+187
+version: 1.0.1+189
 publish_to: 'none'
 
 environment:
@@ -35,6 +35,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_animate: ^4.5.0
   flutter_markdown: ^0.7.3
+  flutter_slidable: ^4.0.0
 
   # ─── FORMULÁRIOS ────────────────────────────────────────────
   flutter_hooks: ^0.20.0

@@ -1,4 +1,5 @@
 import 'package:soloforte/features/analise/domain/entities/analise_solo.dart';
+import 'package:soloforte/features/analise/domain/usecases/calcular_derivados_analise.dart';
 import 'package:uuid/uuid.dart';
 
 class AnaliseDraft {
@@ -143,6 +144,15 @@ class AnaliseDraft {
         ? laudoSafra
         : stringValue('safra');
 
+    final derivados = const CalcularDerivadosAnalise().call({
+      'ca': doubleValue('ca'),
+      'mg': doubleValue('mg'),
+      'k': doubleValue('k'),
+      'na': doubleValue('na') ?? 0.0,
+      'al': doubleValue('al'),
+      'hMaisAl': doubleValue('hMaisAl'),
+    });
+
     return AnaliseSolo(
       id: (persistedId != null && persistedId!.isNotEmpty)
           ? persistedId!
@@ -188,6 +198,11 @@ class AnaliseDraft {
       mo: doubleValue('mo'),
       se: doubleValue('se'),
       laudoMetadata: validationSnapshot,
+      sb: derivados['sb'],
+      ctc: derivados['ctcTotal'],
+      ctcEfetiva: derivados['ctcEfetiva'],
+      vPercent: derivados['vPct'],
+      mPercent: derivados['mPct'],
     );
   }
 }

@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:soloforte/core/constants/app_routes.dart';
 import 'package:soloforte/core/theme/app_colors.dart';
 import 'package:soloforte/core/theme/app_theme.dart';
 import 'package:soloforte/core/theme/app_theme_palette.dart';
+import 'package:soloforte/core/widgets/app_destructive_confirm_dialog.dart';
 import 'package:soloforte/core/widgets/app_input.dart';
 import 'package:soloforte/core/widgets/app_visual_components.dart';
 import 'package:soloforte/features/clientes/application/providers/cliente_provider.dart';
-import 'package:soloforte/features/clientes/presentation/widgets/cliente_card_widget.dart';
+import 'package:soloforte/features/clientes/domain/entities/cliente_entity.dart';
+import 'package:soloforte/features/clientes/presentation/utils/cliente_delete_confirm_message.dart';
+import 'package:soloforte/features/clientes/presentation/utils/cliente_token_share.dart';
+import 'package:soloforte/features/clientes/presentation/widgets/cliente_slidable_card_widget.dart';
 
 /// Rotas de formulário montadas sobre a lista no shell IndexedStack.
 @visibleForTesting
@@ -136,23 +141,36 @@ class _ClientesListScreenState extends ConsumerState<ClientesListScreen> {
                   return RefreshIndicator(
                     onRefresh: () =>
                         ref.read(clienteProvider.notifier).carregarClientes(),
-                    child: ListView.builder(
-                      padding: const EdgeInsets.only(bottom: 96),
-                      itemCount: clientes.length,
-                      itemBuilder: (context, index) {
-                        final cliente = clientes[index];
-                        return ClienteCardWidget(
-                          cliente: cliente,
-                          onTap: () {
-                            ref
-                                .read(clienteProvider.notifier)
-                                .selecionarCliente(cliente);
+                    child: SlidableAutoCloseBehavior(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.only(bottom: 96),
+                        itemCount: clientes.length,
+                        itemBuilder: (context, index) {
+                          final cliente = clientes[index];
+                          return ClienteSlidableCardWidget(
+                            cliente: cliente,
+                            onTap: () {
+                              ref
+                                  .read(clienteProvider.notifier)
+                                  .selecionarCliente(cliente);
                             context.push(
-                              AppRoutes.clienteAnalisesPath(cliente.id),
+                              AppRoutes.clienteDetalheComAbaPath(
+                                cliente.id,
+                                tab: 'analises',
+                              ),
                             );
-                          },
-                        );
-                      },
+                            },
+                            onEdit: () {
+                              context.push(
+                                AppRoutes.clienteEditarPath(cliente.id),
+                              );
+                            },
+                            onShare: () =>
+                                compartilharClienteToken(cliente.token),
+                            onDelete: () => _confirmarExclusaoCliente(cliente),
+                          );
+                        },
+                      ),
                     ),
                   );
                 },
@@ -162,6 +180,17 @@ class _ClientesListScreenState extends ConsumerState<ClientesListScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmarExclusaoCliente(ClienteEntity cliente) async {
+    final confirmed = await AppDestructiveConfirmDialog.show(
+      context,
+      message: buildClienteDeleteConfirmMessage(cliente),
+    );
+    if (!mounted) return;
+    if (confirmed == true) {
+      await ref.read(clienteProvider.notifier).deletarCliente(cliente.id);
+    }
   }
 
   Future<void> _abrirNovoCliente() async {

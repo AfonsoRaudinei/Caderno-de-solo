@@ -17,6 +17,14 @@ import 'package:soloforte/features/analise/presentation/widgets/analise_table_wi
 import 'package:soloforte/features/analise/presentation/widgets/importacao_bottom_sheet.dart';
 import 'package:soloforte/features/analise/presentation/widgets/importacao_confianca_sheet.dart';
 
+const _laboratoriosManualForm = [
+  AppDropdownItem(value: 'Sellar', label: 'Sellar'),
+  AppDropdownItem(value: 'Exata Brasil', label: 'Exata Brasil'),
+  AppDropdownItem(value: 'IBRA', label: 'IBRA'),
+  AppDropdownItem(value: 'Solum Lab', label: 'Solum Lab'),
+  AppDropdownItem(value: 'MB Agro', label: 'MB Agro'),
+];
+
 const _brandGreen = AppColors.success;
 const _darkGreen = AppColors.success;
 const _mint = AppColors.bgSuccess;
@@ -27,6 +35,8 @@ class AnaliseFormContent extends ConsumerStatefulWidget {
   final VoidCallback onSaveSuccess;
   final bool showFab;
   final bool showImportAction;
+  final String? clienteIdFixo;
+  final String? clienteNomeFixo;
 
   const AnaliseFormContent({
     super.key,
@@ -34,6 +44,8 @@ class AnaliseFormContent extends ConsumerStatefulWidget {
     required this.onSaveSuccess,
     this.showFab = true,
     this.showImportAction = false,
+    this.clienteIdFixo,
+    this.clienteNomeFixo,
   });
 
   @override
@@ -41,6 +53,28 @@ class AnaliseFormContent extends ConsumerStatefulWidget {
 }
 
 class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
+  bool get _hierarquiaTravada =>
+      widget.clienteIdFixo?.trim().isNotEmpty == true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final idFixo = widget.clienteIdFixo?.trim();
+      final nomeFixo = widget.clienteNomeFixo?.trim();
+      if ((idFixo != null && idFixo.isNotEmpty) ||
+          (nomeFixo != null && nomeFixo.isNotEmpty)) {
+        ref
+            .read(novaAnaliseControllerProvider(widget.analiseInicial).notifier)
+            .configurarContextoCliente(
+              clienteIdFixo: idFixo,
+              clienteNomeFixo: nomeFixo,
+            );
+      }
+    });
+  }
+
   Future<void> salvar() => _salvar();
 
   Future<void> importarPdf() async {
@@ -81,7 +115,12 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
           AnaliseTableWidget(
             analises: analisesForTable,
             derivados: derivados,
-            onCampoChanged: ctrl.atualizarCampo,
+            onCampoChanged: _hierarquiaTravada
+                ? (index, campo, valor) {
+                    if (campo == 'talhao') return;
+                    ctrl.atualizarCampo(index, campo, valor);
+                  }
+                : ctrl.atualizarCampo,
             onGpsClicked: (index) async {
               final erro = await ctrl.capturarGps(index);
               if (!context.mounted) return;
@@ -276,12 +315,14 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
             label: 'Produtor',
             initialValue: state.laudoProdutor,
             onChanged: ctrl.atualizarLaudoProdutor,
+            readOnly: _hierarquiaTravada,
           ),
           const SizedBox(height: 10),
           AppInput(
             label: 'Fazenda',
             initialValue: state.laudoFazenda,
             onChanged: ctrl.atualizarLaudoFazenda,
+            readOnly: _hierarquiaTravada,
           ),
           const SizedBox(height: 10),
           AppDropdown<String>(
@@ -289,15 +330,7 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
             hint: 'Selecione o laboratório',
             value:
                 state.laudoLaboratorio.isEmpty ? null : state.laudoLaboratorio,
-            items: const [
-              AppDropdownItem(value: 'Sellar', label: 'Sellar'),
-              AppDropdownItem(value: 'Exata Brasil', label: 'Exata Brasil'),
-              AppDropdownItem(value: 'IBRA', label: 'IBRA'),
-              AppDropdownItem(
-                value: 'MB Agronegócios',
-                label: 'MB Agronegócios',
-              ),
-            ],
+            items: _laboratoriosManualForm,
             onChanged: (val) => ctrl.atualizarLaudoLaboratorio(val ?? ''),
           ),
           const SizedBox(height: 10),
@@ -396,6 +429,7 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
   Future<void> _salvar() async {
     final ctrlProvider = novaAnaliseControllerProvider(widget.analiseInicial);
     final ctrl = ref.read(ctrlProvider.notifier);
+    final formState = ref.read(ctrlProvider);
     final snackBottomMargin = MediaQuery.of(context).viewPadding.bottom + 92;
 
     final erroValidacao = ctrl.validarParaSalvar();
@@ -418,6 +452,7 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
       context,
       ref,
       analises: rascunhos,
+      clienteIdFixo: widget.clienteIdFixo ?? formState.clienteIdFixo,
     );
     if (vinculadas == null || !mounted) return;
 
@@ -532,6 +567,7 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
       context,
       ref,
       analises: analises,
+      clienteIdFixo: widget.clienteIdFixo,
     );
     if (vinculadas == null || !mounted) return;
 

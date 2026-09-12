@@ -26,6 +26,7 @@ class NovaAnaliseState {
   final String laudoFazenda;
   final String laudoLaboratorio;
   final String laudoSafra;
+  final String? clienteIdFixo;
 
   const NovaAnaliseState({
     required this.analises,
@@ -38,6 +39,7 @@ class NovaAnaliseState {
     this.laudoFazenda = '',
     this.laudoLaboratorio = '',
     this.laudoSafra = '',
+    this.clienteIdFixo,
   });
 
   NovaAnaliseState copyWith({
@@ -53,6 +55,8 @@ class NovaAnaliseState {
     String? laudoFazenda,
     String? laudoLaboratorio,
     String? laudoSafra,
+    String? clienteIdFixo,
+    bool clearClienteIdFixo = false,
   }) {
     return NovaAnaliseState(
       analises: analises ?? this.analises,
@@ -67,6 +71,8 @@ class NovaAnaliseState {
       laudoFazenda: laudoFazenda ?? this.laudoFazenda,
       laudoLaboratorio: laudoLaboratorio ?? this.laudoLaboratorio,
       laudoSafra: laudoSafra ?? this.laudoSafra,
+      clienteIdFixo:
+          clearClienteIdFixo ? null : (clienteIdFixo ?? this.clienteIdFixo),
     );
   }
 }
@@ -95,6 +101,20 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
           ),
         ) {
     _refreshValidation();
+  }
+
+  void configurarContextoCliente({
+    String? clienteIdFixo,
+    String? clienteNomeFixo,
+  }) {
+    final idFixo = clienteIdFixo?.trim();
+    final nomeFixo = clienteNomeFixo?.trim();
+    state = state.copyWith(
+      clienteIdFixo: (idFixo != null && idFixo.isNotEmpty) ? idFixo : null,
+      laudoProdutor: (nomeFixo != null && nomeFixo.isNotEmpty)
+          ? nomeFixo
+          : state.laudoProdutor,
+    );
   }
 
   // ── Gerência de colunas ────────────────────────────────────────────────
@@ -550,9 +570,12 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
     final fazenda = state.laudoFazenda.trim();
     final laboratorio = state.laudoLaboratorio.trim();
     final safra = state.laudoSafra.trim();
+    final vinculoClienteFixo = state.clienteIdFixo?.trim().isNotEmpty == true;
 
     if (produtor.trim().isEmpty) return 'Informe o produtor antes de salvar.';
-    if (fazenda.isEmpty) return 'Informe a fazenda antes de salvar.';
+    if (fazenda.isEmpty && !vinculoClienteFixo) {
+      return 'Informe a fazenda antes de salvar.';
+    }
     if (laboratorio.isEmpty) return 'Selecione o laboratório antes de salvar.';
     if (safra.isEmpty) return 'Informe a safra antes de salvar.';
 

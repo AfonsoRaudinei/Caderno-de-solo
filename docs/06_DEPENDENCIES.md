@@ -18,6 +18,8 @@
 | `hive_flutter ^1.1.0` | ~ | Cache local dos perfis de calibração. |
 | `flutter_secure_storage ^9.0.0` | ~ | Persistência segura do token (`auth_token`). |
 | `flutter_animate ^4.5.0` | ~ | Pequenas animações (botões, cards). |
+| `flutter_slidable ^4.0.0` | ~ | Ações de swipe na lista de Clientes (Excluir / Editar / Compartilhar token) — gesto, snap e overscroll testados pela comunidade; evita widget custom. |
+| `share_plus ^10.0.0` | ~ | Compartilhamento de token, laudos e recomendações. |
 | `flutter_hooks ^0.20.0` | ~ | Simplifica controllers de formulário nas telas de auth. |
 | `geolocator ^11.0.0` + `geocoding ^3.0.0` | ~ | Planejamento para localização (botão de captura). Atualmente a ação só simula coordenadas. |
 | `firebase_core ^2.27.0`, `cloud_firestore ^4.17.0`, `firebase_auth ^4.20.0` | ~ | Integração Firebase (autenticação + Firestore) usada por auth + datasources. |

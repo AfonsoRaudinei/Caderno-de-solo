@@ -80,13 +80,12 @@ class AppRoutes {
 
   static String clienteAnalisesPath(String id) => '/clientes/$id/analises';
 
+  /// URL canônica para navegação interna (abas do detalhe do cliente).
+  /// Entrada externa legada `/clientes/:id/analises` continua válida via redirect.
   static String clienteDetalheComAbaPath(String id, {String tab = 'resumo'}) {
     final normalized = tab.trim().toLowerCase();
     if (normalized.isEmpty || normalized == 'resumo') {
       return clienteDetalhePath(id);
-    }
-    if (normalized == 'analises' || normalized == 'analise') {
-      return clienteAnalisesPath(id);
     }
     return '${clienteDetalhePath(id)}?$clienteTabQuery=$normalized';
   }
