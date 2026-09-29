@@ -157,6 +157,7 @@ class _CalibracaoHeaderCardState extends State<CalibracaoHeaderCard> {
 
     return Container(
       key: _cardKey,
+      margin: const EdgeInsets.only(bottom: AppDimens.md),
       decoration: BoxDecoration(
         color: palette.card,
         borderRadius: BorderRadius.circular(AppDimens.radiusMd),

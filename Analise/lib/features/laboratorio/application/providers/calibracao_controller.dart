@@ -653,7 +653,7 @@ class CalibracaoController extends StateNotifier<CalibracaoState> {
         'incluirNa': false,
         'naAlvo': 0.0,
       },
-      'metodoIncorporacao': 'Grade aradora leve',
+      'metodoIncorporacao': 'Grade',
       'diametroGradePol': 32.0,
       'folgaMancal': 25.0,
       'profundidadeManual': 25.0,

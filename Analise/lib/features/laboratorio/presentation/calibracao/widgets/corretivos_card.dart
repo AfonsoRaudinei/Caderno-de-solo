@@ -266,8 +266,10 @@ class _CorretivosCardState extends State<CorretivosCard> {
         : prnt1;
 
     final albrecht = _asMap(widget.corretivos['albrecht']);
-    final metodoIncorp = _string(widget.corretivos['metodoIncorporacao'],
-        fallback: _metodosIncorporacao.first);
+    final metodoIncorp = _normalizarMetodoIncorporacao(
+      _string(widget.corretivos['metodoIncorporacao'],
+          fallback: _metodosIncorporacao.first),
+    );
     final scAtual = _num(widget.corretivos['sc'], fallback: 1.0);
     final scLabel = _superficieContato.entries
         .firstWhere(
@@ -627,124 +629,6 @@ class _CorretivosCardState extends State<CorretivosCard> {
               widget.onChanged(atualizado);
             },
           ),
-        if (metodoCalagem.startsWith('Albrecht') ||
-            metodoCalagem.startsWith('⑥')) ...[
-          const SizedBox(height: 14),
-          const SizedBox(height: 8),
-          CalibracaoStatusBadge(
-            icon: Icons.grass_outlined,
-            color: AppColors.primary,
-            label: 'Cultura: ${widget.draft.cultura}',
-          ),
-          const SizedBox(height: 8),
-          _buildNumericPair(
-            left: _buildNumericInput(
-              keyValue: '${widget.draftKey}-alb-ca',
-              label: 'Ca alvo (%)',
-              value: _num(albrecht['caAlvo'], fallback: 65),
-              onChanged: (value) {
-                final atualizado = {...widget.corretivos};
-                atualizado['albrecht'] = {...albrecht, 'caAlvo': value};
-                widget.onChanged(atualizado);
-              },
-            ),
-            right: _buildNumericInput(
-              keyValue: '${widget.draftKey}-alb-ca-nc',
-              label: 'NC Ca mín',
-              value: _num(albrecht['ncCa'], fallback: 2.0),
-              onChanged: (value) {
-                final atualizado = {...widget.corretivos};
-                atualizado['albrecht'] = {...albrecht, 'ncCa': value};
-                widget.onChanged(atualizado);
-              },
-            ),
-          ),
-          const SizedBox(height: 8),
-          _buildNumericPair(
-            left: _buildNumericInput(
-              keyValue: '${widget.draftKey}-alb-mg',
-              label: 'Mg alvo (%)',
-              value: _num(albrecht['mgAlvo'], fallback: 15),
-              onChanged: (value) {
-                final atualizado = {...widget.corretivos};
-                atualizado['albrecht'] = {...albrecht, 'mgAlvo': value};
-                widget.onChanged(atualizado);
-              },
-            ),
-            right: _buildNumericInput(
-              keyValue: '${widget.draftKey}-alb-mg-nc',
-              label: 'NC Mg mín',
-              value: _num(albrecht['ncMg'], fallback: 0.8),
-              onChanged: (value) {
-                final atualizado = {...widget.corretivos};
-                atualizado['albrecht'] = {...albrecht, 'ncMg': value};
-                widget.onChanged(atualizado);
-              },
-            ),
-          ),
-          const SizedBox(height: 8),
-          _buildNumericPair(
-            left: _buildNumericInput(
-              keyValue: '${widget.draftKey}-alb-k',
-              label: 'K alvo (%)',
-              value: _num(albrecht['kAlvo'], fallback: 4),
-              onChanged: (value) {
-                final atualizado = {...widget.corretivos};
-                atualizado['albrecht'] = {...albrecht, 'kAlvo': value};
-                widget.onChanged(atualizado);
-              },
-            ),
-            right: _buildNumericInput(
-              keyValue: '${widget.draftKey}-alb-k-nc',
-              label: 'NC K mín',
-              value: _num(albrecht['ncK'], fallback: 0.15),
-              onChanged: (value) {
-                final atualizado = {...widget.corretivos};
-                atualizado['albrecht'] = {...albrecht, 'ncK': value};
-                widget.onChanged(atualizado);
-              },
-            ),
-          ),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Na (usar meta)'),
-            value: _bool(albrecht['incluirNa']),
-            onChanged: (value) {
-              final atualizado = {...widget.corretivos};
-              atualizado['albrecht'] = {...albrecht, 'incluirNa': value};
-              widget.onChanged(atualizado);
-            },
-          ),
-          const SizedBox(height: 6),
-          CalibracaoStatusBadge(
-            icon: Icons.verified_outlined,
-            color: _badgeAlbrechtColor(albrecht),
-            label:
-                'V% implícito: ${_fmt(_vImplicito(albrecht), decimals: 1)}% — ${_vImplicito(albrecht) >= 70 ? 'Adequado' : 'Fora da faixa'}',
-          ),
-          const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.bgSecondary,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              'Painel de déficits em tempo real aparece quando houver análise vinculada.',
-              style: AppTextStyles.caption,
-            ),
-          ),
-          if (metodoCalagem.startsWith('⑥')) ...[
-            const SizedBox(height: 8),
-            CalibracaoStatusBadge(
-              icon: Icons.shield_outlined,
-              color: AppColors.primaryDark,
-              label:
-                  'Painel Y: NC Albrecht ${_fmt(_num(widget.corretivos['doseFixa'], fallback: 1.2), decimals: 2)} t/ha · Y do solo ${_fmt(_num(widget.corretivos['doseFixa'], fallback: 1.2), decimals: 2)} t/ha',
-            ),
-          ],
-        ],
         const SizedBox(height: 14),
         const SizedBox(height: 8),
         AppDropdown<String>(
@@ -766,8 +650,10 @@ class _CorretivosCardState extends State<CorretivosCard> {
           _buildNumericPair(
             left: AppDropdown<String>(
               label: 'Tipo de grade',
-              value: _safeValue(_tiposGrade,
-                  '${_num(widget.corretivos['diametroGradePol'], fallback: 32).round()}"'),
+              value: _safeValue(
+                _tiposGrade,
+                _labelDiametroGrade(widget.corretivos),
+              ),
               items: _tiposGrade
                   .map((tipo) => AppDropdownItem(value: tipo, label: tipo))
                   .toList(),
@@ -1318,13 +1204,41 @@ const _metodosCalagemPd = CalagemCatalogo.metodosManutencaoPd;
 
 const _metodosIncorporacao = [
   'Sem incorporação',
-  'Grade leve',
-  'Grade pesada',
+  'Grade',
   'Arado disco',
   'Escarificador',
 ];
 
-const _tiposGrade = ['22"', '24"', '26"', '28"', '32"'];
+const _tiposGrade = [
+  '22"',
+  '24"',
+  '26"',
+  '28"',
+  '32"',
+  '34"',
+  '36"',
+  '38"',
+  '40"',
+  '42"',
+];
+
+String _normalizarMetodoIncorporacao(String metodo) {
+  final texto = metodo.trim();
+  if (texto == 'Grade leve' || texto == 'Grade pesada') return 'Grade';
+  if (texto.toLowerCase().contains('grade')) return 'Grade';
+  return texto;
+}
+
+String _labelDiametroGrade(Map<String, dynamic> corretivos) {
+  final pol = _num(corretivos['diametroGradePol'], fallback: 32).round();
+  final label = '$pol"';
+  if (_tiposGrade.contains(label)) return label;
+  for (final tipo in _tiposGrade.reversed) {
+    final valor = int.tryParse(tipo.replaceAll('"', ''));
+    if (valor != null && pol >= valor) return tipo;
+  }
+  return _tiposGrade.first;
+}
 
 const _superficieContato = {
   '100% incorporado total': 1.0,
@@ -1498,16 +1412,6 @@ double _sugestaoV2(String cultura) {
     default:
       return 70;
   }
-}
-
-double _vImplicito(Map<String, dynamic> albrecht) {
-  return _num(albrecht['caAlvo']) +
-      _num(albrecht['mgAlvo']) +
-      _num(albrecht['kAlvo']);
-}
-
-Color _badgeAlbrechtColor(Map<String, dynamic> albrecht) {
-  return _vImplicito(albrecht) >= 70 ? AppColors.success : AppColors.warning;
 }
 
 double _profundidadeGrade(Map<String, dynamic> corretivos) {

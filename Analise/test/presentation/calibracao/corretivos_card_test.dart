@@ -214,6 +214,55 @@ void main() {
       expect(find.text('Nível Crítico'), findsOneWidget);
     });
 
+    testWidgets('método de incorporação usa Grade única e diâmetros até 42"',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final data = mergeCard(corretivosBase(), {
+        'metodoIncorporacao': 'Grade pesada',
+        'diametroGradePol': 36.0,
+      });
+      await pumpCard(tester, corretivosCard(corretivos: data));
+      await expandCard(tester, 'Corretivos');
+
+      expect(find.text('Grade leve'), findsNothing);
+      expect(find.text('Grade pesada'), findsNothing);
+      expect(find.text('Grade'), findsWidgets);
+      expect(find.text('36"'), findsWidgets);
+
+      final tipoGrade = find.text('36"').last;
+      await tester.ensureVisible(tipoGrade);
+      await tester.pumpAndSettle();
+      await tester.tap(tipoGrade);
+      await tester.pumpAndSettle();
+      expect(find.text('42"'), findsWidgets);
+    });
+
+    testWidgets(
+        'Albrecht + Y espelha Albrecht: meta e incorporação, sem card Cultura',
+        (tester) async {
+      final data = mergeCard(corretivosBase(), {
+        'metodoCalagem': '⑥ Albrecht + Y',
+        'metodoIncorporacao': 'Arado disco',
+        'profundidadeManual': 40.0,
+        'sc': 0.8,
+      });
+      await pumpCard(tester, corretivosCard(corretivos: data));
+      await expandCard(tester, 'Corretivos');
+
+      expect(find.text('META DE CA, MG E K'), findsOneWidget);
+      expect(find.text('Método de incorporação'), findsOneWidget);
+      expect(find.text('Profundidade (cm)'), findsOneWidget);
+      expect(find.text('Superfície de contato'), findsOneWidget);
+      expect(find.textContaining('Cultura:'), findsNothing);
+      expect(find.text('Ca alvo (%)'), findsNothing);
+      expect(find.text('NC Ca mín'), findsNothing);
+      expect(find.text('Na (usar meta)'), findsNothing);
+    });
+
     testWidgets('trocar CA+CD → Albrecht destrava o toggle e voltar retrava',
         (tester) async {
       tester.view.physicalSize = const Size(800, 2000);
