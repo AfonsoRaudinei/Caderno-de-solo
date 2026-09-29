@@ -11,6 +11,7 @@ import 'package:soloforte/core/widgets/app_dropdown.dart';
 import 'package:soloforte/core/widgets/app_input.dart';
 import 'package:soloforte/core/widgets/app_visual_components.dart';
 import 'package:soloforte/features/analise/application/providers/hierarquia_selecao_provider.dart';
+import 'package:soloforte/features/analise/presentation/widgets/cliente_travado_secao.dart';
 import 'package:soloforte/features/analise/domain/value_objects/hierarquia_selecao_result.dart';
 import 'package:soloforte/features/analise/domain/value_objects/hierarquia_selecao_sugestao.dart';
 
@@ -147,7 +148,7 @@ class _HierarquiaSelecaoSheetBodyState
                         ] else ...[
                           const SizedBox(height: AppDimens.lg),
                           if (state.clienteTravado) ...[
-                            _ClienteTravadoSecao(
+                            ClienteTravadoSecao(
                               nome:
                                   state.clienteAtual?.nome.trim().isNotEmpty ==
                                           true
@@ -287,48 +288,6 @@ class _HierarquiaSelecaoSheetBodyState
       case HierarquiaSelecaoModo.selecionar:
         break;
     }
-  }
-}
-
-class _ClienteTravadoSecao extends StatelessWidget {
-  const _ClienteTravadoSecao({required this.nome});
-
-  final String nome;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.appPalette;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Cliente',
-          style: AppTextStyles.label.copyWith(color: palette.textPrimary),
-        ),
-        const SizedBox(height: AppDimens.sm),
-        AppSurface(
-          showBorder: true,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimens.md,
-            vertical: AppDimens.sm,
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.lock_outline, size: 18, color: palette.textSecondary),
-              const SizedBox(width: AppDimens.sm),
-              Expanded(
-                child: Text(
-                  nome,
-                  style:
-                      AppTextStyles.body.copyWith(color: palette.textPrimary),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
   }
 }
 

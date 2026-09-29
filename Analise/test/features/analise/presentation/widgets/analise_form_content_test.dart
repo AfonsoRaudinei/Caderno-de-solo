@@ -12,6 +12,7 @@ import 'package:soloforte/features/analise/domain/entities/analise_solo.dart';
 import 'package:soloforte/features/analise/presentation/flows/vincular_hierarquia_salvar_flow.dart';
 import 'package:soloforte/features/analise/presentation/controllers/nova_analise_controller.dart';
 import 'package:soloforte/features/analise/presentation/widgets/analise_form_content.dart';
+import 'package:soloforte/features/analise/presentation/widgets/cliente_travado_secao.dart';
 import 'package:soloforte/features/clientes/application/providers/cliente_provider.dart';
 import 'package:soloforte/features/clientes/data/datasources/cliente_firestore_datasource.dart';
 import 'package:soloforte/features/clientes/data/repositories/cliente_repository.dart';
@@ -133,12 +134,26 @@ Future<void> _preencherCabecalho(
   notifier.atualizarLaudoSafra('2025/2026');
 }
 
+Future<void> _editarCampoNoSheet(
+  WidgetTester tester,
+  String fieldKey,
+  String value,
+) async {
+  await tester.ensureVisible(find.byKey(ValueKey('edit_row_$fieldKey')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey('edit_row_$fieldKey')));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextField).last, value);
+  await tester.tap(find.text('Salvar'));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _preencherAmostraMinima(WidgetTester tester) async {
-  await tester.enterText(find.byKey(const ValueKey('profundidade_0')), '0-20');
-  await tester.enterText(find.byKey(const ValueKey('phCaCl2_0')), '5.4');
-  await tester.enterText(find.byKey(const ValueKey('k_0')), '0.31');
-  await tester.enterText(find.byKey(const ValueKey('ca_0')), '3.1');
-  await tester.enterText(find.byKey(const ValueKey('mg_0')), '1.2');
+  await _editarCampoNoSheet(tester, 'profundidade', '0-20');
+  await _editarCampoNoSheet(tester, 'phCaCl2', '5.4');
+  await _editarCampoNoSheet(tester, 'k', '0.31');
+  await _editarCampoNoSheet(tester, 'ca', '3.1');
+  await _editarCampoNoSheet(tester, 'mg', '1.2');
 }
 
 Widget _buildForm({
@@ -271,6 +286,26 @@ void main() {
     expect(gateway.committed.first.clienteId, 'c1');
   });
 
+  testWidgets('clienteIdFixo exibe Produtor travado no header do formulário',
+      (tester) async {
+    final container = _makeContainer();
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      _buildForm(
+        container: container,
+        clienteIdFixo: 'c1',
+        clienteNomeFixo: 'Cliente Teste',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cliente Teste'), findsWidgets);
+    expect(find.byType(ClienteTravadoSecao), findsOneWidget);
+    expect(find.text('Produtor'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+  });
+
   testWidgets('clienteIdFixo abre sheet de hierarquia com cliente travado',
       (tester) async {
     final gateway = InMemoryBatchGateway();
@@ -294,7 +329,7 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsWidgets);
     expect(find.text('Cliente Teste'), findsWidgets);
   });
 }

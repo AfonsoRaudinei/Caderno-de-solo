@@ -7,11 +7,11 @@ class CalcularDerivadosAnalise {
     final ca = n('ca');
     final mg = n('mg');
     final k = n('k');
-    final na = n('na');
     final al = n('al');
     final hMaisAl = n('hMaisAl');
 
-    final sb = ca + mg + k + na;
+    // SB = Ca + Mg + K (cmolc/dm³). Na não entra na soma de bases.
+    final sb = ca + mg + k;
     final ctcTotal = sb + hMaisAl;
     final ctcEfetiva = sb + al;
 

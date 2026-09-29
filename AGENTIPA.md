@@ -157,3 +157,18 @@ Este agente orienta o fluxo de release iOS do app `Analise/`, com foco em discip
   - Build: `1.0.1+189`
   - IPA: `Analise/build/ios/ipa/Caderno de Solo.ipa` (71,3 MB)
   - Observação: build gerado via `./build_ios.sh 189`; inclui action sheet na aba Análises do Cliente (Importar PDF + Inserção Manual modal), `clienteIdFixo` no fluxo manual com hierarquia travada, labs alinhados (Sellar/Exata/IBRA/Solum/MB), persistência de derivados (`ctc`, `sb`, `vPercent`, `mPercent`, `ctcEfetiva`) no save manual e testes de widget; `product_modules_guard` aprovado (clientes=28 dart files); `Info.plist` embutido confirmou `CFBundleVersion=189`, `CFBundleShortVersionString=1.0.1`, bundle `com.soloforte.soloforte` e nome `Caderno de Solo`; `release_gate` reportou violações de import cruzado pré-existentes em `recomendacao_screen.dart` e novas em `cliente_analise_entrada_sheet.dart` (flows de análise), mas a exportação concluiu; exportação via `tool/export_options_app_store.plist` com `manageAppVersionAndBuildNumber=false`
+
+- 2026-09-12: IPA 190 concluída com sucesso.
+  - Build: `1.0.1+190`
+  - IPA: `Analise/build/ios/ipa/Caderno de Solo.ipa` (69 MB / 72,1 MB reportado pelo Flutter)
+  - Observação: build gerado via `./build_ios.sh 190`; corrige SB = Ca + Mg + K (Na fora da soma) em `CalcularDerivadosAnalise`, `RecommendationInputNormalizer` e `CalculosNormalizador`; CTC/V%/CTCe e a tabela Lab > Cálculos passam a usar a SB corrigida; regressão do laudo Exata 20573.2024 (Eduardo Bruxel) verde; `product_modules_guard` aprovado (clientes=28 dart files); `Info.plist` embutido confirmou `CFBundleVersion=190`, `CFBundleShortVersionString=1.0.1`, bundle `com.soloforte.soloforte` e nome `Caderno de Solo`; `release_gate` reportou violações de import cruzado pré-existentes em `recomendacao_screen.dart` e `cliente_analise_entrada_sheet.dart`, mas a exportação concluiu; exportação via `tool/export_options_app_store.plist` com `manageAppVersionAndBuildNumber=false`
+
+- 2026-09-12: IPA 191 concluída com sucesso.
+  - Build: `1.0.1+191`
+  - IPA: `Analise/build/ios/ipa/Caderno de Solo.ipa` (69 MB / 72,1 MB reportado pelo Flutter)
+  - Observação: build gerado via `./build_ios.sh 191`; inserção manual redesenhada em lista vertical (uma amostra), alinhada visualmente à tela de detalhe (card de cabeçalho, seções com título bold, linhas label/valor, profundidade em Composição Física, mapa “Selecionar ponto”, bottom sheet na edição); grid multi-coluna removido; `product_modules_guard` aprovado (clientes=28 dart files); `Info.plist` embutido confirmou `CFBundleVersion=191`, `CFBundleShortVersionString=1.0.1`, bundle `com.soloforte.soloforte` e nome `Caderno de Solo`; `release_gate` reportou violações de import cruzado pré-existentes em `recomendacao_screen.dart` e `cliente_analise_entrada_sheet.dart`, mas a exportação concluiu; exportação via `tool/export_options_app_store.plist` com `manageAppVersionAndBuildNumber=false`
+
+- 2026-09-29: IPA 192 concluída com sucesso.
+  - Build: `1.0.1+192`
+  - IPA: `Analise/build/ios/ipa/Caderno de Solo.ipa`
+  - Observação: build gerado via `./build_ios.sh 192`; Calibração Corretivos — método ⑥ Albrecht + Y alinhado ao ⑤ (sem card Cultura), incorporação unificada em **Grade** com discos 22"–42", margem do card de perfil; inserção manual e detalhe de análise com formulário vertical compartilhado (`AnaliseManualFormWidget`), bottom sheet de edição, fluxo de mapa com preview de ponto sem análise prévia; correção SB = Ca + Mg + K refletida em derivados, normalizador e Lab > Cálculos; regressões Bruxel/Exata e widgets de manual form; inclui commit `fix(calibracao)` da branch; `product_modules_guard` aprovado; exportação via `tool/export_options_app_store.plist` com `manageAppVersionAndBuildNumber=false`

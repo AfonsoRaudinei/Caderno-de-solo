@@ -219,10 +219,13 @@ class _MapaPageState extends ConsumerState<MapaPage> {
   }
 
   void _onMapTapSelection(LatLng point, AnaliseSolo? targetAnalise) {
-    if (targetAnalise == null) {
-      return;
-    }
-    final previewPin = pinFromAnaliseForPreview(targetAnalise, point);
+    final previewPin = targetAnalise == null
+        ? MapPin(
+            id: 'manual-selection-preview',
+            titulo: 'Ponto selecionado',
+            position: point,
+          )
+        : pinFromAnaliseForPreview(targetAnalise, point);
     setState(() {
       _selectedLocation = point;
       _selectedPin = previewPin;
@@ -298,10 +301,19 @@ class _MapaPageState extends ConsumerState<MapaPage> {
       return basePins;
     }
     final selected = _selectedLocation;
-    if (selected != null && targetAnalise != null) {
+    if (selected == null) {
+      return basePins;
+    }
+    if (targetAnalise != null) {
       return [pinFromAnaliseForPreview(targetAnalise, selected)];
     }
-    return basePins;
+    return [
+      MapPin(
+        id: 'manual-selection-preview',
+        titulo: 'Ponto selecionado',
+        position: selected,
+      ),
+    ];
   }
 
   void _clearSelectionWhenPinIsRemoved(List<MapPin> pins) {

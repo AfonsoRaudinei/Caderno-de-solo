@@ -179,6 +179,32 @@ void main() {
     expect(normalizada.mPercent, closeTo(0.70, 1e-9));
   });
 
+  test('deriva SB = Ca + Mg + K sem incluir Na quando o laudo não traz SB', () {
+    final analise = _analise(
+      id: 'exata-sb-sem-na',
+      laboratorio: 'Exata Brasil',
+      talhao: 'Talhão 1',
+      labTemplateId: 'exata_brasil',
+      k: 0.17,
+      ca: 2.94,
+      mg: 1.21,
+      al: 0.0,
+      hMaisAl: 1.73,
+      na: 3.07,
+    );
+
+    final normalizada = normalizador.normalizar(
+      analise,
+      label: 'Amostra 1',
+      index: 1,
+    );
+
+    expect(normalizada.sb, closeTo(4.32, 0.005));
+    expect(normalizada.ctc, closeTo(6.05, 0.005));
+    expect(normalizada.ctcEfetiva, closeTo(4.32, 0.005));
+    expect(normalizada.vPercent, closeTo(71.40, 0.005));
+  });
+
   test('normaliza IBRA e preserva campos ausentes como null', () {
     final analise = _analise(
       id: 'ibra-1',

@@ -96,12 +96,13 @@ GoRouter _buildRouter({
 Widget _buildApp({
   required ClienteEntity cliente,
   required GoRouter router,
+  List<AnaliseSolo> analises = const [],
 }) {
   return ProviderScope(
     overrides: [
       clienteProvider.overrideWith((ref) => _FakeClienteNotifier(cliente)),
       analiseNotifierProvider.overrideWith(_FakeAnaliseNotifier.new),
-      analisesPorClienteProvider.overrideWith((ref, id) => const []),
+      analisesPorClienteProvider.overrideWith((ref, id) => analises),
       recomendacoesPorClienteProvider.overrideWith(
         (ref, id) async => const <RecomendacaoModel>[],
       ),
@@ -245,6 +246,36 @@ void main() {
 
     expect(find.text('+ Adicionar Análise'), findsOneWidget);
     _expectTabMarker(tester, 'Nenhuma análise vinculada');
+  });
+
+  testWidgets('aba Análises com itens mantém botão + Adicionar Análise',
+      (tester) async {
+    final analise = AnaliseSolo(
+      id: 'a1',
+      fazenda: 'Fazenda Teste',
+      produtor: 'Cliente Teste',
+      talhao: 'Talhão 01',
+      numeroAmostra: 'A1',
+      cultura: Cultura.soja,
+      safra: '2025/26',
+      laboratorio: 'Sellar',
+      dataCadastro: DateTime(2026, 1, 1),
+      profundidade: '0-20',
+      clienteId: 'c1',
+    );
+    final router = _buildRouter(initialLocation: '/clientes/c1?tab=analises');
+    await tester.pumpWidget(
+      _buildApp(
+        cliente: _cliente(),
+        router: router,
+        analises: [analise],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('+ Adicionar Análise'), findsOneWidget);
+    expect(find.textContaining('Nenhuma análise vinculada'), findsNothing);
+    expect(find.byIcon(Icons.science_outlined), findsOneWidget);
   });
 
   testWidgets('action sheet exibe Importar PDF e Inserção Manual',

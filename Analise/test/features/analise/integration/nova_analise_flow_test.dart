@@ -4,14 +4,13 @@ import 'package:soloforte/features/analise/presentation/controllers/nova_analise
 import '../../../support/analise_test_harness.dart';
 import '../../../support/analise_test_factories.dart';
 
-void _fillMin(NovaAnaliseController notifier, int index,
-    {required String talhao}) {
-  notifier.atualizarCampo(index, 'talhao', talhao);
-  notifier.atualizarCampo(index, 'profundidade', '0-20');
-  notifier.atualizarCampo(index, 'phCaCl2', '5.4');
-  notifier.atualizarCampo(index, 'k', '0.31');
-  notifier.atualizarCampo(index, 'ca', '3.1');
-  notifier.atualizarCampo(index, 'mg', '1.2');
+void _fillMin(NovaAnaliseController notifier, {required String talhao}) {
+  notifier.atualizarCampo('talhao', talhao);
+  notifier.atualizarCampo('profundidade', '0-20');
+  notifier.atualizarCampo('phCaCl2', '5.4');
+  notifier.atualizarCampo('k', '0.31');
+  notifier.atualizarCampo('ca', '3.1');
+  notifier.atualizarCampo('mg', '1.2');
 }
 
 void _fillCabecalho(NovaAnaliseController notifier) {
@@ -23,8 +22,7 @@ void _fillCabecalho(NovaAnaliseController notifier) {
 
 void main() {
   group('NovaAnaliseController fluxo completo (integração headless)', () {
-    test('A1 válido + A2 incompleto salva com warning sem meio estado',
-        () async {
+    test('salva uma amostra manual por sessão', () async {
       final gateway = InMemoryBatchGateway();
       final container = makeAnaliseContainer(gateway: gateway);
       addTearDown(container.dispose);
@@ -32,13 +30,12 @@ void main() {
       final notifier =
           container.read(novaAnaliseControllerProvider(null).notifier);
       _fillCabecalho(notifier);
-      _fillMin(notifier, 0, talhao: 'T-01');
-      notifier.adicionarAnalise();
+      _fillMin(notifier, talhao: 'T-01');
 
       final ok = await notifier.salvar();
       expect(ok, isTrue);
-      expect(gateway.committed, hasLength(2));
-      expect(gateway.committed.map((e) => e.talhao).toSet(), {'T-01', ''});
+      expect(gateway.committed, hasLength(1));
+      expect(gateway.committed.first.talhao, 'T-01');
     });
 
     test('falha com compensação não deixa estado parcial visível', () async {
@@ -49,7 +46,7 @@ void main() {
       final notifier =
           container.read(novaAnaliseControllerProvider(null).notifier);
       _fillCabecalho(notifier);
-      _fillMin(notifier, 0, talhao: 'T-01');
+      _fillMin(notifier, talhao: 'T-01');
 
       final ok = await notifier.salvar();
       expect(ok, isFalse);
