@@ -92,6 +92,10 @@ class _RecomendacaoScreenState extends ConsumerState<RecomendacaoScreen> {
     );
     final result = ref.watch(recomendacaoProvider(request));
     final resultado = result.recomendacao;
+    final perfilAtivo = perfis
+        .where((perfil) => perfil.id == _calibracaoIdSelecionada)
+        .firstOrNull;
+    final origem = resultado?.calibracao ?? perfilAtivo;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -123,6 +127,20 @@ class _RecomendacaoScreenState extends ConsumerState<RecomendacaoScreen> {
         key: const Key('recomendacao_body_scroll'),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
         children: [
+          if (origem != null) ...[
+            RecomendacaoRosto(
+              fazenda: rotuloFazenda(
+                calibracao: origem.fazenda,
+                analise: resultado?.analise.fazenda ?? '',
+              ),
+              criterio: rotuloCriterio(
+                nome: origem.nome,
+                metodo:
+                    resultado?.metodoCalagem ?? metodoCalagemDoPerfil(origem),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
           AppCardSection(
             title: 'Seleção',
             child: Column(

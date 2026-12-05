@@ -88,7 +88,7 @@ class AnaliseApp extends HookConsumerWidget {
     final themeMode = ref.watch(appThemeModeProvider).valueOrNull;
 
     return MaterialApp.router(
-      title: 'Analise',
+      title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.black,

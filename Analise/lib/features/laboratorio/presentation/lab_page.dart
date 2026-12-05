@@ -137,7 +137,7 @@ class _LabPathCardState extends State<_LabPathCard> {
 
     return AnimatedScale(
       scale: _pressed ? 0.985 : 1,
-      duration: const Duration(milliseconds: 140),
+      duration: AppMotion.press,
       curve: Curves.easeOut,
       child: DecoratedBox(
         decoration: BoxDecoration(

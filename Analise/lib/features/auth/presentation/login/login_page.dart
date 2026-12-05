@@ -10,6 +10,7 @@ import 'package:soloforte/core/constants/app_strings.dart';
 import 'package:soloforte/core/theme/app_colors.dart';
 import 'package:soloforte/core/theme/app_text_styles.dart';
 import 'package:soloforte/core/theme/app_theme.dart';
+import 'package:soloforte/core/theme/app_theme_palette.dart';
 import 'package:soloforte/features/auth/presentation/login/login_controller.dart';
 
 /// Tela de Login
@@ -146,28 +147,34 @@ class _LoginBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.appPalette;
     return Stack(
       children: [
-        const DecoratedBox(
+        DecoratedBox(
           decoration: BoxDecoration(
-            gradient: AppColors.backgroundGradient,
+            color: palette.background,
+            gradient: palette.isDark ? null : AppColors.backgroundGradient,
           ),
-          child: SizedBox.expand(),
+          child: const SizedBox.expand(),
         ),
         Positioned(
           top: -140,
           right: -70,
           child: _AmbientGlow(
             size: 300,
-            color: AppColors.primary.withValues(alpha: 0.12),
+            color: AppColors.primary.withValues(
+              alpha: palette.isDark ? 0.22 : 0.12,
+            ),
           ),
         ),
         Positioned(
           bottom: -90,
-          right: -30,
+          left: -40,
           child: _AmbientGlow(
             size: 260,
-            color: AppColors.primary.withValues(alpha: 0.08),
+            color: AppColors.vibrant.withValues(
+              alpha: palette.isDark ? 0.28 : 0.18,
+            ),
           ),
         ),
         const Positioned.fill(child: _LeafDetailLayer()),
@@ -233,13 +240,14 @@ class _DevBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.appPalette;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       margin: const EdgeInsets.only(bottom: AppDimens.xl),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.88),
+        color: palette.card,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.14)),
+        border: Border.all(color: palette.accent.withValues(alpha: 0.14)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -327,7 +335,7 @@ class _BrandCopy extends StatelessWidget {
               TextSpan(
                   text: 'de ', style: TextStyle(color: AppColors.textPrimary)),
               TextSpan(
-                  text: 'Solo', style: TextStyle(color: AppColors.primary)),
+                  text: 'Solo', style: TextStyle(color: AppColors.vibrant)),
             ],
           ),
         ),
@@ -336,7 +344,7 @@ class _BrandCopy extends StatelessWidget {
           width: 50 * scale,
           height: 3.6 * scale,
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            color: AppColors.vibrant,
             borderRadius: BorderRadius.circular(99),
           ),
         ),
@@ -460,12 +468,13 @@ class _AuthSegmentedControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.appPalette;
     return Container(
       padding: EdgeInsets.all(4 * scale),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.90),
+        color: palette.card,
         borderRadius: BorderRadius.circular(14 * scale),
-        border: Border.all(color: AppColors.borderSoft),
+        border: Border.all(color: palette.border),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.08),
@@ -542,15 +551,16 @@ class _LoginCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.appPalette;
     return ClipRRect(
       borderRadius: BorderRadius.circular(28 * scale),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.94),
+            color: palette.card,
             borderRadius: BorderRadius.circular(28 * scale),
-            border: Border.all(color: Colors.white, width: 1.2),
+            border: Border.all(color: palette.border, width: 1.2),
             boxShadow: [
               BoxShadow(
                 color: AppColors.primary.withValues(alpha: 0.10),
@@ -757,7 +767,8 @@ class _LoginInputFieldState extends State<_LoginInputField> {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = _focused ? AppColors.primary : AppColors.borderSoft;
+    final palette = context.appPalette;
+    final borderColor = _focused ? palette.accent : palette.border;
 
     return TextFormField(
       controller: widget.controller,
@@ -770,17 +781,17 @@ class _LoginInputFieldState extends State<_LoginInputField> {
       onFieldSubmitted: widget.onSubmitted,
       validator: widget.validator,
       style: AppTextStyles.input.copyWith(
-        color: AppColors.textPrimary,
+        color: palette.textPrimary,
         fontSize: 16 * widget.fontScale,
       ),
       decoration: InputDecoration(
         hintText: widget.hint,
         hintStyle: AppTextStyles.input.copyWith(
-          color: AppColors.textTertiary,
+          color: palette.textTertiary,
           fontSize: 16 * widget.fontScale,
         ),
         filled: true,
-        fillColor: AppColors.bgSecondary,
+        fillColor: palette.inputFill,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
         prefixIcon: Icon(

@@ -97,6 +97,21 @@ class _MapaPageState extends ConsumerState<MapaPage> {
               selectedPinId: _selectedPin?.id,
             ),
           ),
+          if (!widget.selectionMode &&
+              !pinsAsync.hasError &&
+              !(pinsAsync.isLoading && pins.isEmpty))
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 12,
+              left: 16,
+              right: 72,
+              child: const Align(
+                alignment: Alignment.centerLeft,
+                child: _MapStatusBadge(
+                  icon: Icons.place_outlined,
+                  text: 'O laudo, no lugar dele.',
+                ),
+              ),
+            ),
           if (widget.selectionMode) ...[
             Positioned(
               top: MediaQuery.paddingOf(context).top + 14,

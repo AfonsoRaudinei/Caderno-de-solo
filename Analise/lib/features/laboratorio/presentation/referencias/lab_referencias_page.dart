@@ -36,7 +36,8 @@ class LabReferenciasPage extends StatelessWidget {
             child: Column(
               children: [
                 AppActionListRow(
-                  title: 'Referências Técnicas',
+                  title: 'Referências técnicas',
+                  subtitle: 'Fonte, ano e fórmula de cada cálculo.',
                   assetPath: _referenciasTecnicasIcon,
                   onTap: () => context.push(AppRoutes.labRefTecnicas),
                 ),
@@ -45,7 +46,8 @@ class LabReferenciasPage extends StatelessWidget {
                   color: palette.border,
                 ),
                 AppActionListRow(
-                  title: 'Tabelas Agronômicas',
+                  title: 'Tabelas agronômicas',
+                  subtitle: 'Faixas que classificam o número.',
                   assetPath: _tabelasAgronomicasIcon,
                   onTap: () => context.push(AppRoutes.labRefMetricas),
                 ),
@@ -54,7 +56,8 @@ class LabReferenciasPage extends StatelessWidget {
                   color: palette.border,
                 ),
                 AppActionListRow(
-                  title: 'Absorção de Nutrientes',
+                  title: 'Absorção de nutrientes',
+                  subtitle: 'O que a cultura retira, por tonelada.',
                   assetPath: _absorcaoIcon,
                   onTap: () => context.push(AppRoutes.labRefAbsorcaoNutrientes),
                 ),

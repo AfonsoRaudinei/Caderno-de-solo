@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:soloforte/core/theme/app_text_styles.dart';
+import 'package:soloforte/core/theme/app_theme.dart';
+import 'package:soloforte/core/theme/app_theme_palette.dart';
 
 /// Enumeração para os estágios fenológicos da soja
 enum SojaStage {
@@ -88,10 +91,21 @@ class _CropPhenologyTrackerState extends State<CropPhenologyTracker> {
               // Dropdown para Estágio da Soja
               DropdownButtonFormField<SojaStage>(
                 initialValue: _selectedStage,
-                decoration: const InputDecoration(
+                dropdownColor: context.appPalette.cardStrong,
+                style: AppTextStyles.body.copyWith(
+                  color: context.appPalette.textPrimary,
+                ),
+                decoration: InputDecoration(
                   labelText: 'Estágio da Soja',
-                  prefixIcon: Icon(Icons.grass),
-                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(
+                    Icons.grass,
+                    color: context.appPalette.accent,
+                  ),
+                  filled: true,
+                  fillColor: context.appPalette.inputFill,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppDimens.radiusSm),
+                  ),
                 ),
                 items: SojaStage.values.map((SojaStage stage) {
                   return DropdownMenuItem<SojaStage>(

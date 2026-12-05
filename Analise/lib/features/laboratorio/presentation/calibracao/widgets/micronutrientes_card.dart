@@ -45,7 +45,7 @@ class MicronutrientesCard extends ConsumerStatefulWidget {
 }
 
 class _MicronutrientesCardState extends ConsumerState<MicronutrientesCard> {
-  static const Duration _animDuration = Duration(milliseconds: 250);
+  static const Duration _animDuration = AppMotion.press;
 
   final GlobalKey _cardKey = GlobalKey();
 

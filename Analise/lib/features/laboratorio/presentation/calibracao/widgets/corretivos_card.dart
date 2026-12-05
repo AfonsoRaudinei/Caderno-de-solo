@@ -35,7 +35,7 @@ class CorretivosCard extends StatefulWidget {
 }
 
 class _CorretivosCardState extends State<CorretivosCard> {
-  static const Duration _animDuration = Duration(milliseconds: 250);
+  static const Duration _animDuration = AppMotion.press;
 
   final GlobalKey _cardKey = GlobalKey();
 

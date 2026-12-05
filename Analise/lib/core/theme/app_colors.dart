@@ -29,11 +29,17 @@ class AppColors {
 
   // ─── TEXTO ───────────────────────────────────────────────
   static const Color textPrimary = Color(0xFF1D1D1F); // Preto suave
-  static const Color textSecond = Color(0xFF86868B); // Cinza médio
-  static const Color textTertiary = Color(0xFFC7C7CC); // Cinza claro
+  /// Cinza que ainda lê: 5.07:1 no branco e 4.66:1 no gelo.
+  static const Color textSecond = Color(0xFF6E6E73);
+  static const Color textTertiary = Color(0xFF6E6E73);
 
   // ─── ESTADO ──────────────────────────────────────────────
   static const Color success = Color(0xFF34C759); // Verde iOS
+
+  /// Identidade. Uma cor vibrante, ao lado do azul de interação.
+  /// Branco sobre ela: 5.02:1. Não substitui sucesso, erro nem nutriente.
+  static const Color vibrant = Color(0xFF16803C);
+  static const Color vibrantDark = Color(0xFF0F7A3A);
   static const Color error = Color(0xFFFF3B30); // Vermelho iOS
   static const Color warning = Color(0xFFFF9500); // Laranja iOS
   static const Color bgSuccess = Color(0xFFE8F5E9); // Fundo positivo

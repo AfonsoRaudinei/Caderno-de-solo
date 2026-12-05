@@ -323,6 +323,8 @@ Future<void> _adicionarAmostra(WidgetTester tester, String analiseId) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(Key('amostra_option_$analiseId')));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('btn_concluir_amostras')));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _setCalibracao(WidgetTester tester, String value) async {
@@ -394,6 +396,13 @@ void main() {
     );
     expect(result.recomendacao, isNotNull);
     expect(result.diagnostico.valido, isTrue);
+    expect(find.byKey(const Key('recomendacao_rosto_fazenda')), findsOneWidget);
+    expect(find.text('Fazenda A'), findsWidgets);
+    expect(
+      find.text('Perfil Soja · ① Saturação por Bases (V%)'),
+      findsWidgets,
+    );
+    expect(find.text('Caderno de Solo'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.byKey(const Key('btn_exportar_pdf')),

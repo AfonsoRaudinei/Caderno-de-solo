@@ -40,7 +40,7 @@ class CalibracaoHeaderCard extends StatefulWidget {
 
 class _CalibracaoHeaderCardState extends State<CalibracaoHeaderCard> {
   static const double _sacasPorTon = 16.667;
-  static const Duration _animDuration = Duration(milliseconds: 250);
+  static const Duration _animDuration = AppMotion.press;
 
   bool _emSacas = true;
 

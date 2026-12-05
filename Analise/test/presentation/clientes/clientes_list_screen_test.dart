@@ -22,8 +22,11 @@ void main() {
         ),
       );
 
-      expect(find.text('Nenhum cliente cadastrado'), findsOneWidget);
-      expect(find.text('Toque em + para adicionar'), findsOneWidget);
+      expect(find.text('Nenhum cliente ainda'), findsOneWidget);
+      expect(
+        find.text('Toque em + para cadastrar a primeira pessoa.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('exibe ClienteCardWidget quando há clientes', (tester) async {

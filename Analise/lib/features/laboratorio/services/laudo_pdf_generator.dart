@@ -53,8 +53,8 @@ class LaudoPdfGenerator {
   static Future<List<int>> _buildPdf(LaudoRecomendacao laudo) async {
     final doc = pw.Document(
       title: 'Laudo de Recomendação — ${laudo.talhao}',
-      author: 'Caderno de Solo · SoloForte',
-      creator: 'SoloForte App',
+      author: 'Caderno de Solo',
+      creator: 'Caderno de Solo',
     );
 
     final boldFont = pw.Font.helveticaBold();
@@ -166,7 +166,7 @@ class LaudoPdfGenerator {
                 ),
               ),
               pw.Text(
-                'Caderno de Solo · SoloForte',
+                'Caderno de Solo',
                 style: const pw.TextStyle(fontSize: 8, color: _cinzaTexto),
               ),
             ],
@@ -192,7 +192,7 @@ class LaudoPdfGenerator {
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text(
-            'Calibração: ${laudo.nomeCalibra} · Gerado por SoloForte',
+            'Calibração: ${laudo.nomeCalibra} · Gerado por Caderno de Solo',
             style: const pw.TextStyle(fontSize: 7, color: _cinzaTexto),
           ),
           pw.Text(

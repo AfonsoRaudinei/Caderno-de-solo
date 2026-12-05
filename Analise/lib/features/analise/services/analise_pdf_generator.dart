@@ -28,8 +28,8 @@ class AnalisePdfGenerator {
 
     final pdf = pw.Document(
       title: 'Análise de Solo — ${_titulo(analise)}',
-      author: 'Caderno de Solo · SoloForte',
-      creator: 'SoloForte App',
+      author: 'Caderno de Solo',
+      creator: 'Caderno de Solo',
     );
 
     pdf.addPage(

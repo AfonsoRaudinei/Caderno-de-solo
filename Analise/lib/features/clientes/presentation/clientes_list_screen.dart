@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:soloforte/core/constants/app_routes.dart';
 import 'package:soloforte/core/theme/app_colors.dart';
+import 'package:soloforte/core/theme/app_text_styles.dart';
 import 'package:soloforte/core/theme/app_theme.dart';
 import 'package:soloforte/core/theme/app_theme_palette.dart';
 import 'package:soloforte/core/widgets/app_destructive_confirm_dialog.dart';
@@ -105,13 +106,23 @@ class _ClientesListScreenState extends ConsumerState<ClientesListScreen> {
         ),
         child: Column(
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Escolha quem você vai atender.',
+                style: AppTextStyles.body.copyWith(
+                  color: palette.textSecondary,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppDimens.lg),
             AppSurface(
               padding: const EdgeInsets.all(AppDimens.md),
               showBorder: true,
               child: AppInput(
                 controller: _buscaController,
-                label: 'Busca',
-                hint: 'Buscar por nome ou token',
+                label: 'Nome ou código',
+                hint: 'Pessoa ou código de acesso',
                 prefixIcon: Icon(
                   Icons.search_rounded,
                   color: palette.textSecondary,
@@ -132,8 +143,8 @@ class _ClientesListScreenState extends ConsumerState<ClientesListScreen> {
 
                   if (clientes.isEmpty) {
                     return const AppEmptyState(
-                      title: 'Nenhum cliente cadastrado',
-                      message: 'Toque em + para adicionar',
+                      title: 'Nenhum cliente ainda',
+                      message: 'Toque em + para cadastrar a primeira pessoa.',
                       icon: Icons.person_add_alt_1_outlined,
                     );
                   }
@@ -153,12 +164,12 @@ class _ClientesListScreenState extends ConsumerState<ClientesListScreen> {
                               ref
                                   .read(clienteProvider.notifier)
                                   .selecionarCliente(cliente);
-                            context.push(
-                              AppRoutes.clienteDetalheComAbaPath(
-                                cliente.id,
-                                tab: 'analises',
-                              ),
-                            );
+                              context.push(
+                                AppRoutes.clienteDetalheComAbaPath(
+                                  cliente.id,
+                                  tab: 'analises',
+                                ),
+                              );
                             },
                             onEdit: () {
                               context.push(

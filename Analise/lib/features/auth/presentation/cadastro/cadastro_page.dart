@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:soloforte/core/constants/app_strings.dart';
 import 'package:soloforte/core/theme/app_colors.dart';
 import 'package:soloforte/core/theme/app_text_styles.dart';
+import 'package:soloforte/core/theme/app_theme_palette.dart';
 import 'package:soloforte/core/widgets/app_dropdown.dart';
 import 'package:soloforte/features/auth/presentation/cadastro/cadastro_controller.dart';
 
@@ -751,6 +752,7 @@ class _CadastroDropdownField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.appPalette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -780,7 +782,7 @@ class _CadastroDropdownField<T> extends StatelessWidget {
               )
               .toList(),
           onChanged: onChanged,
-          dropdownColor: Colors.white,
+          dropdownColor: palette.cardStrong,
           icon: Icon(
             Icons.keyboard_arrow_down_rounded,
             color: AppColors.textTertiary,

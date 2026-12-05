@@ -666,35 +666,37 @@ class _DropdownRow<T> extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppDimens.md),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.label.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            DropdownButton<T>(
-              value: value,
-              items: items,
-              onChanged: onChanged,
-              underline: const SizedBox(),
-              borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+  Widget build(BuildContext context) {
+    final palette = context.appPalette;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppDimens.md),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
               style: AppTextStyles.label.copyWith(
-                color: onChanged == null
-                    ? AppColors.textSecond
-                    : AppColors.primary,
+                color: palette.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
-          ],
-        ),
-      );
+          ),
+          DropdownButton<T>(
+            value: value,
+            items: items,
+            onChanged: onChanged,
+            underline: const SizedBox(),
+            dropdownColor: palette.cardStrong,
+            borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+            style: AppTextStyles.label.copyWith(
+              color: onChanged == null ? palette.textSecondary : palette.accent,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ToggleRow extends StatelessWidget {

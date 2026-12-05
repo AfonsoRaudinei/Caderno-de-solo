@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:soloforte/core/theme/app_text_styles.dart';
 import 'package:soloforte/core/theme/app_theme.dart';
 import 'package:soloforte/core/theme/app_theme_palette.dart';
 
@@ -14,7 +15,7 @@ class AppBottomTabItem {
   final String label;
 }
 
-/// Tab bar principal: flutuante, discreta e sem rótulos para não competir com o conteúdo.
+/// Tab bar principal: flutuante, com ícone e rótulo para o caminho ficar visível.
 class AppBottomTabBar extends StatelessWidget {
   const AppBottomTabBar({
     super.key,
@@ -67,10 +68,12 @@ class AppBottomTabBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               for (var index = 0; index < items.length; index++)
-                _AppBottomTabButton(
-                  item: items[index],
-                  selected: currentIndex == index,
-                  onTap: () => onTap(index),
+                Expanded(
+                  child: _AppBottomTabButton(
+                    item: items[index],
+                    selected: currentIndex == index,
+                    onTap: () => onTap(index),
+                  ),
                 ),
             ],
           ),
@@ -100,41 +103,54 @@ class _AppBottomTabButton extends StatelessWidget {
       button: true,
       selected: selected,
       label: item.label,
+      excludeSemantics: true,
       child: Tooltip(
         message: item.label,
         child: InkResponse(
           onTap: onTap,
-          radius: 30,
+          radius: 28,
           containedInkWell: false,
           child: SizedBox(
-            width: AppDimens.bottomTabItemWidth,
             height: AppDimens.bottomTabBarHeight,
-            child: Center(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                width: selected ? 44 : 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? palette.accent.withValues(
-                          alpha: palette.isDark ? 0.18 : 0.10,
-                        )
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(AppDimens.radiusPill),
-                ),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 160),
-                  switchInCurve: Curves.easeOut,
-                  switchOutCurve: Curves.easeIn,
-                  child: Icon(
-                    selected ? item.selectedIcon : item.icon,
-                    key: ValueKey('${item.label}-$selected'),
-                    color: color,
-                    size: selected ? 25 : 24,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedContainer(
+                  duration: AppMotion.press,
+                  curve: Curves.easeOut,
+                  width: 36,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? palette.accent.withValues(
+                            alpha: palette.isDark ? 0.18 : 0.10,
+                          )
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(AppDimens.radiusPill),
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.press,
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    child: Icon(
+                      selected ? item.selectedIcon : item.icon,
+                      key: ValueKey('${item.label}-$selected'),
+                      color: color,
+                      size: 22,
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 2),
+                Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.caption.copyWith(
+                    color: color,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

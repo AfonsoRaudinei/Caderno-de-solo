@@ -45,6 +45,9 @@ void main() {
       ),
     );
 
+    expect(find.text('Clientes'), findsOneWidget);
+    expect(find.text('Análise'), findsOneWidget);
+    expect(find.text('Config'), findsOneWidget);
     expect(find.byTooltip('Clientes'), findsOneWidget);
     expect(find.byTooltip('Análise'), findsOneWidget);
     expect(find.byTooltip('Config'), findsOneWidget);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:soloforte/core/theme/app_colors.dart';
 import 'package:soloforte/core/theme/app_text_styles.dart';
+import 'package:soloforte/core/theme/app_theme.dart';
 import 'package:soloforte/core/theme/app_theme_palette.dart';
 
 /// Botão primário com gradiente iOS (#007AFF → #0051D5)
@@ -33,7 +34,7 @@ class _AppButtonState extends State<AppButton>
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 100),
+      duration: AppMotion.press,
       vsync: this,
     );
     _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(

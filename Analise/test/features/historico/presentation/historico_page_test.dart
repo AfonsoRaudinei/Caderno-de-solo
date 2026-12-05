@@ -34,11 +34,12 @@ class _FakeHistoricoNotifier extends HistoricoNotifier {
 RecomendacaoModel _recomendacao({
   String id = 'R1',
   DateTime? createdAt,
+  String cultura = 'Soja',
 }) {
   return RecomendacaoModel(
     id: id,
     analiseId: 'a1',
-    cultura: 'Soja',
+    cultura: cultura,
     necessidadeCalagem: 1.2,
     prnt: 80,
     doseCalcario: 1.2,
@@ -113,5 +114,35 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Erro ao carregar histórico'), findsOneWidget);
+  });
+
+  testWidgets('filtra a lista pela cultura escolhida', (tester) async {
+    await _pumpPage(
+      tester,
+      items: [
+        _recomendacao(id: 'R1', cultura: 'Soja'),
+        _recomendacao(id: 'R2', cultura: 'Milho'),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Soja'), findsOneWidget);
+    expect(find.textContaining('Milho'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('historico_filtro')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Milho'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Milho'), findsOneWidget);
+    expect(find.textContaining('Soja'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('historico_filtro')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Todas'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Soja'), findsOneWidget);
+    expect(find.textContaining('Milho'), findsOneWidget);
   });
 }

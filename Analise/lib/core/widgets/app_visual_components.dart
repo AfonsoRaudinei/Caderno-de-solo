@@ -35,7 +35,7 @@ class AppSurface extends StatelessWidget {
     final radius = borderRadius ?? AppDimens.radiusLg;
 
     final surface = AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
+      duration: AppMotion.press,
       curve: Curves.easeOut,
       margin: margin,
       decoration: BoxDecoration(
@@ -43,15 +43,7 @@ class AppSurface extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         border:
             showBorder ? Border.all(color: palette.border, width: 0.5) : null,
-        boxShadow: showShadow
-            ? [
-                BoxShadow(
-                  color: palette.shadow,
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                ),
-              ]
-            : null,
+        boxShadow: showShadow ? appCardShadow(palette.shadow) : null,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),

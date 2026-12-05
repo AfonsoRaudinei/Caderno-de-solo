@@ -148,8 +148,7 @@ class RecomendacaoHtmlMapper {
 
   static String _hero() => '''
 <div class="hero">
-  <div class="hero-brand">SoloForte</div>
-  <div class="hero-sub">Caderno de Solo</div>
+  <div class="hero-brand">Caderno de Solo</div>
 </div>''';
 
   static String _consultCard(
@@ -825,7 +824,7 @@ class RecomendacaoHtmlMapper {
 
   static String _footer(DateTime gerada, String consultor) => '''
 <div class="footer">
-  <strong>SoloForte · Caderno de Solo</strong><br>
+  <strong>Caderno de Solo</strong><br>
   Gerado em ${_fmtDate(gerada)} as ${gerada.hour.toString().padLeft(2, '0')}:${gerada.minute.toString().padLeft(2, '0')} · ${_esc(consultor)}<br>
   <span style="font-size:10px;">Documento tecnico de uso exclusivo. Consulte sempre um Engenheiro Agronomo habilitado.</span>
 </div>''';
