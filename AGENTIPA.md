@@ -2,22 +2,129 @@
 
 ## Objetivo
 
-Este agente orienta o fluxo de release iOS do app `Analise/`, com foco em disciplina de build, rastreabilidade e atualização do histórico de IPA.
+Este agente orienta o release iOS do app `Analise/` até a publicação real na App Store:
+disciplina de build, leitura do App Store Connect e o que falta para enviar a versão à revisão.
+
+Gerar IPA não publica o app. Publicar é anexar um build já processado a uma versão **1.0.1**
+no App Store Connect e enviar essa versão para a revisão da Apple.
+
+## Fontes
+
+| Decisão | Fonte que vence |
+| --- | --- |
+| Maior build já processado | App Store Connect, no momento da ação |
+| Texto, URLs, privacidade e capturas | `Analise/docs/release/app_store_connect_pack.md` e `Analise/lib/core/config/app_config.dart` |
+| IPA gerada nesta máquina | Histórico no fim deste arquivo |
+| Senha da conta demo | `app_review_credentials.local.md` (não versionar) |
+
+Se este arquivo e o App Store Connect divergirem, vale o Connect. Atualize a seção
+**Estado real** depois de cada leitura.
+
+## Identidade do binário
+
+| Campo | Valor |
+| --- | --- |
+| Nome | `Caderno de Solo` |
+| Bundle ID | `com.soloforte.soloforte` |
+| Team ID | `BA2BU25B78` |
+| Assinatura | Automática (`CODE_SIGN_STYLE = Automatic`) |
+| Versão de loja | `1.0.1` (`CFBundleShortVersionString` / `pubspec` antes do `+`) |
+| Dispositivos | iPhone (`TARGETED_DEVICE_FAMILY = 1`). Sem slot obrigatório de iPad |
+| Exportação | `Analise/tool/export_options_app_store.plist` |
+| Método | `app-store-connect` |
+| `manageAppVersionAndBuildNumber` | `false` (não deixar o Xcode trocar o build na exportação) |
+| `testFlightInternalTestingOnly` | `false` (o IPA pode ir à revisão da loja, não só ao TestFlight interno) |
+| Criptografia | `ITSAppUsesNonExemptEncryption = false`. Na pergunta de export compliance, responder que o app **não** usa criptografia isenta de declaração extra |
+| Localização | Só com o app em uso (`NSLocationWhenInUseUsageDescription`) |
+| Fotos | Galeria só quando o usuário escolhe imagem (`NSPhotoLibraryUsageDescription`) |
+| Mock | IPA de loja sai com `--dart-define=ANALISE_MOCK_MODE=false` |
+| Licença PDF | `SYNCFUSION_LICENSE_KEY` no ambiente. Não commitar |
+
+Copy, classificação 4+, App Privacy e notas para o revisor ficam no pack:
+`Analise/docs/release/app_store_connect_pack.md`.
+
+## Estado real no App Store Connect
+
+Leitura das telas de **Versão e compilação** e **TestFlight → Versão 1.0.1** em **2026-12-05**.
+
+O maior build processado é **193**. Status de processamento: **Concluído**.
+Status no TestFlight: **Pronta para envio**. Isso não é “na loja” e não é “em revisão”.
+O binário já pode ser escolhido numa versão 1.0.1 e enviado à Apple, enquanto não expirar.
+
+| Build | Processamento | TestFlight | Criado | Expira (leitura de 05/12) | Grupo | Convites | Instalações | Sessões |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 193 | Concluído | Pronta para envio | 4 out 2026, 21:03 | 29 dias | GE | 1 | 2 | 34 |
+| 192 | Concluído | Pronta para envio | 29 set 2026, 21:05 | 24 dias | GE | 1 | 2 | 43 |
+| 191 | Concluído | Pronta para envio | 12 set 2026, 18:42 | 7 dias | GE | 1 | 2 | 25 |
+| 190 | Concluído | Pronta para envio | 12 set 2026, 17:30 | 7 dias | GE | 1 | 1 | 10 |
+| 189 | Concluído | Pronta para envio | 12 set 2026, 14:11 | 6 dias | GE | 1 | 1 | 29 |
+| 188 | — | Pronta para envio | — | 6 dias | GE | 1 | 2 | 17 |
+| 187 | — | Pronta para envio | — | 6 dias | GE | 1 | 2 | 17 |
+
+`pubspec.yaml` local está em `1.0.1+193`, alinhado ao último build processado.
+A janela de 90 dias do TestFlight da 193, contada de 4 out 2026, fecha no começo de janeiro de 2027.
+Antes de submeter, reler “Expira em …” na linha 193. Build expirado não entra na revisão.
+
+Candidato da primeira publicação: **1.0.1 (193)**. Não gerar outra IPA 193.
+A próxima IPA local, se for necessária, é **194**.
+
+## Publicar a 193 (sem IPA nova)
+
+Use este caminho quando o código da 193 ainda for o que deve ir à loja.
+
+1. Abrir o app no App Store Connect → **TestFlight** e confirmar que a **193** continua **Pronta para envio** e não expirou.
+2. Abrir **App Store** (distribuição), versão **1.0.1**. Criar a versão se ela ainda não existir.
+3. Em **Compilação**, selecionar o build **193**. Não selecionar 192 ou anterior.
+4. Preencher a ficha com o pack: nome, subtítulo, categoria Productivity / Reference, copyright 2026, descrição, keywords, What’s New, URLs de privacidade e suporte.
+5. App Privacy sem rastreamento. Classificação **4+**, fora da categoria Infantil.
+6. Informações de revisão: contato Afonso Raudinei, e-mail `suporte.cadernodesolo@gmail.com`, telefone real, login obrigatório e conta demo do arquivo local. Notas de revisão: o bloco “Notes for Review” do pack.
+7. Cinco capturas reais de iPhone **6.9"** (1320 × 2868), nesta ordem: Login, Clientes, Análise, Mapa/GPS, Recomendação. Os PNG `icon*` do repositório não servem.
+8. Export compliance: **não** usa criptografia não isenta. A chave já está no `Info.plist`.
+9. Liberação: na primeira ida à loja, escolher **liberação manual** depois da aprovação, para conferir a ficha antes de ficar visível.
+10. Enviar para revisão só com a ficha completa. Registrar aqui a data, o build anexado e o novo status (Aguardando revisão, Em revisão, Aprovada ou Rejeitada).
+
+Validação já observada na 193: grupo interno **GE**, 2 instalações e 34 sessões. Isso não substitui o roteiro da revisão (login, clientes, PDF, GPS com o app aberto, recomendação e exclusão de conta).
+
+## Quando a próxima IPA é 194
+
+Gerar build novo somente se a 193 expirar, a Apple rejeitar o binário, ou o código que deve ir à loja for posterior à 193.
+
+```bash
+cd Analise
+export SYNCFUSION_LICENSE_KEY='…'   # não commitar
+./build_ios.sh 194
+```
+
+Subir `Analise/build/ios/ipa/Caderno de Solo.ipa` pelo Transporter ou pelo Organizer.
+Esperar o processamento ficar **Concluído**, instalar no grupo **GE**, repetir o roteiro físico e só então trocar a compilação da versão 1.0.1 de 193 para 194.
+
+Não usar `./build_ios.sh` sem argumento enquanto o `pubspec` estiver em `+193`: o script incrementa sozinho e pode furar a conferência com o Connect.
+
+## Bloqueios antes do botão Enviar
+
+- [ ] Política, termos, suporte e exclusão de conta abrem no celular, nas URLs de `app_config.dart`.
+- [ ] Conta demo entra no app, tem cliente e análise fictícios, e a senha está só no arquivo local.
+- [ ] Telefone do contato de revisão preenchido no Connect.
+- [ ] Cinco capturas 1320×2868 reais, sem ícone nem splash. Procedimento: `Analise/docs/release/screenshots/README.md`.
+- [ ] Build escolhido é a 193, ainda dentro da validade.
+- [ ] App Privacy e idade 4+ salvos.
+
+Índice das fichas: `Analise/docs/release/FASE5_FICHAS_LOJAS.md`.
+Gate local, se houver IPA nova: `Analise/docs/release/FASE6_ENVIO_OPERACAO.md`.
 
 ## Regras
 
-- Nunca reduza o número de IPA em relação ao último build confirmado.
-- Nunca gere IPA com número igual ao último build confirmado.
-- Sempre confirmar o build number antes de executar `build_ios.sh`.
+- Nunca reduza o número de IPA em relação ao último build processado no App Store Connect.
+- Nunca gere IPA com número igual ao último build processado. Hoje esse número é **193**.
+- Sempre reler o Connect antes de executar `build_ios.sh`. O histórico local não substitui essa leitura.
+- A 193 já processada não se recompila. Publicação dela é seleção de build na versão 1.0.1.
+- Próxima IPA permitida: **194** ou maior.
 - Antes de gerar IPA, o `release_gate` / `product_modules_guard` deve confirmar que o módulo
   **Clientes** (e demais features core) ainda existe no working tree.
 - Use sempre `tool/export_options_app_store.plist` com `manageAppVersionAndBuildNumber=false`
   para não saltar o build number na exportação.
-- Após cada IPA concluída com sucesso, atualizar este arquivo com:
-  - data do build;
-  - build number gerado;
-  - caminho do IPA;
-  - eventuais observações de validação.
+- Depois de cada IPA concluída, atualizar o histórico com data, build, caminho e validação.
+- Depois de cada mudança no Connect, atualizar **Estado real** com status, expiração e se a versão foi enviada à revisão.
 - Manter segredo e credencial fora do repositório.
 - Não embutir chaves de banco de dados, tokens, senhas ou credenciais em arquivos versionados.
 - Usar variáveis de ambiente, Keychain, Firebase/serviços gerenciados ou outro cofre aprovado pelo projeto para segredos.
@@ -25,11 +132,13 @@ Este agente orienta o fluxo de release iOS do app `Analise/`, com foco em discip
 
 ## Procedimento mínimo
 
-1. Ler o estado atual do `Analise/pubspec.yaml`.
-2. Confirmar o próximo build number.
-3. Executar `./tool/product_modules_guard.sh` e a validação relevante do app.
-4. Gerar a IPA via `./build_ios.sh <N>`.
-5. Registrar o resultado neste arquivo.
+1. Reler TestFlight e a versão 1.0.1 no App Store Connect.
+2. Se a 193 seguir **Pronta para envio** e o código não mudou, seguir **Publicar a 193**. Não compilar.
+3. Se precisar de binário novo, confirmar que o próximo número é maior que o último processado.
+4. Ler `Analise/pubspec.yaml`.
+5. Executar `./tool/product_modules_guard.sh` e a validação relevante do app.
+6. Gerar a IPA via `./build_ios.sh <N>` com `SYNCFUSION_LICENSE_KEY` no ambiente.
+7. Registrar o resultado neste arquivo e, após o processamento, o status do Connect.
 
 ## Histórico de IPA
 
@@ -170,5 +279,11 @@ Este agente orienta o fluxo de release iOS do app `Analise/`, com foco em discip
 
 - 2026-09-29: IPA 192 concluída com sucesso.
   - Build: `1.0.1+192`
-  - IPA: `Analise/build/ios/ipa/Caderno de Solo.ipa`
-  - Observação: build gerado via `./build_ios.sh 192`; Calibração Corretivos — método ⑥ Albrecht + Y alinhado ao ⑤ (sem card Cultura), incorporação unificada em **Grade** com discos 22"–42", margem do card de perfil; inserção manual e detalhe de análise com formulário vertical compartilhado (`AnaliseManualFormWidget`), bottom sheet de edição, fluxo de mapa com preview de ponto sem análise prévia; correção SB = Ca + Mg + K refletida em derivados, normalizador e Lab > Cálculos; regressões Bruxel/Exata e widgets de manual form; inclui commit `fix(calibracao)` da branch; `product_modules_guard` aprovado; exportação via `tool/export_options_app_store.plist` com `manageAppVersionAndBuildNumber=false`
+  - IPA: `Analise/build/ios/ipa/Caderno de Solo.ipa` (69 MB / 72,1 MB reportado pelo Flutter)
+  - Observação: build gerado via `./build_ios.sh 192` na branch `cursor/fix-cliente-save-error-race-adad` (commits `db6d65c` + `fix(calibracao)`); Calibração Corretivos — ⑥ Albrecht + Y alinhado ao ⑤, Grade única com discos 22"–42", margem do header; inserção manual/detalhe com `AnaliseManualFormWidget`, mapa com preview de ponto; SB = Ca + Mg + K em derivados/normalizador/Cálculos; `product_modules_guard` aprovado (clientes=28 dart files); `Info.plist` embutido confirmou `CFBundleVersion=192`, `CFBundleShortVersionString=1.0.1`, bundle `com.soloforte.soloforte` e nome `Caderno de Solo`; `release_gate` reportou violações de import cruzado pré-existentes em `recomendacao_screen.dart` e `cliente_analise_entrada_sheet.dart`, mas a exportação concluiu; exportação via `tool/export_options_app_store.plist` com `manageAppVersionAndBuildNumber=false`
+
+- 2026-10-04: IPA 193 concluída com sucesso.
+  - Build: `1.0.1+193`
+  - IPA: `Analise/build/ios/ipa/Caderno de Solo.ipa` (72,1 MB reportado pelo Flutter)
+  - App Store Connect: processamento **Concluído** em 4 out 2026, 21:03. Em 2026-12-05 o TestFlight marca **Pronta para envio**, grupo GE, 2 instalações, 34 sessões, expiração em 29 dias. Ainda não enviada à revisão da loja. Não recompilar; a próxima IPA é 194.
+  - Observação: build gerado via `./build_ios.sh 193` na branch `cursor/fix-cliente-save-error-race-adad`; inclui correção Exata (Mehlich + DTPA em `AnaliseSolo`, tabela Cálculos com extratores), regressão PDF Eduardo Bruxel 20573, auditoria de micros Sellar/IBRA/Solum/MB em `testes - cópia`; `product_modules_guard` aprovado (clientes=28 dart files); validação Flutter confirmou `Build Number: 193`, `Version Number: 1.0.1`, bundle `com.soloforte.soloforte` e nome `Caderno de Solo`; `release_gate` reportou violações de import cruzado pré-existentes em `recomendacao_screen.dart` e `cliente_analise_entrada_sheet.dart`, mas a exportação concluiu; exportação via `tool/export_options_app_store.plist` com `manageAppVersionAndBuildNumber=false`
