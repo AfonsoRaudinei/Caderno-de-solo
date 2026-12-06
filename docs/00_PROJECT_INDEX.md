@@ -8,6 +8,7 @@
 | `01_ARCHITECTURE.md` | ✅ | Clean Architecture + Riverpod + decisões de infraestrutura que regem o app. |
 | `02_FOLDER_STRUCTURE.md` | ✅ | Árvore completa de pastas com descrições por camada e por feature. |
 | `03_DESIGN_SYSTEM.md` | ✅ | Paleta iOS, tipografia, componentes (botões, cards, inputs) e tokens de espaçamento. |
+| `DESIGN_EMOCIONAL.md` | ✅ | Psicologia e design emocional da interface (padrão NotebookLM). |
 | `04_SCREENS_SPEC.md` | ✅ | Especificações das 4 abas principais (Análise, Lab, Histórico, Config). |
 | `05_FIREBASE_CONFIG.md` | 🔄 | Firestore/Auth, regras de segurança e alinhamento com o segundo app de mapas. |
 | `06_DEPENDENCIES.md` | ✅ | `pubspec.yaml` documentado e justificado, incluindo dev-deps e assets. |
