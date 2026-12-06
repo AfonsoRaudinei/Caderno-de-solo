@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:soloforte/core/theme/app_theme.dart';
 import 'package:soloforte/core/widgets/app_visual_components.dart';
 import 'package:soloforte/features/analise/domain/validation/analise_data_contract.dart';
 import 'package:soloforte/features/analise/presentation/flows/analise_map_selection_flow.dart';

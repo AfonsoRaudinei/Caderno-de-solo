@@ -68,7 +68,7 @@ class ClienteFirestoreDatasource {
     try {
       final snapshot = await _collection.doc(id).get();
       if (!snapshot.exists) return null;
-      return _hydrateCliente(snapshot);
+      return await _hydrateCliente(snapshot);
     } on FirebaseException catch (e) {
       if (_isPermissionDenied(e)) {
         throw const ClienteSessionException();
@@ -89,7 +89,7 @@ class ClienteFirestoreDatasource {
       if (!tokenSnap.exists) return null;
       final clienteId = tokenSnap.data()?['clienteId'] as String?;
       if (clienteId == null || clienteId.isEmpty) return null;
-      return buscarClientePorId(clienteId);
+      return await buscarClientePorId(clienteId);
     } on FirebaseException catch (e) {
       if (_isPermissionDenied(e)) {
         throw const ClienteSessionException();
