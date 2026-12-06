@@ -1,5 +1,4 @@
-/// Calcula scores de disponibilidade de nutrientes por pH (0–100).
-/// Espelha a lógica de [NutrientPhBarChart] para exportação HTML.
+/// Scores de disponibilidade por pH (0–100), na ordem do radar de RECOMENDACAO.html.
 class DisponibilidadeNutrientesCalculator {
   const DisponibilidadeNutrientesCalculator._();
 

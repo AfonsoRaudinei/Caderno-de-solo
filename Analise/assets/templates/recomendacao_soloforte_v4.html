@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Relatório técnico de recomendação agronômica gerado pelo Caderno de Solo.">
+<meta name="color-scheme" content="light">
 <title>Recomendação · Caderno de Solo</title>
 <style>
   :root {
@@ -136,7 +138,12 @@
   .warn:last-child{margin-bottom:0;}
   .footer{text-align:center;margin-top:56px;padding:20px;font-size:11px;color:var(--ink4);line-height:1.7;}
   .footer strong{color:var(--ink3);font-weight:600;}
-  @media print{body{background:#fff;}.big-card,.consult-card{box-shadow:none;border:1px solid var(--border-soft);}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+  @media print{
+    body{background:#fff;padding-bottom:0;}
+    .big-card,.consult-card{box-shadow:none;border:1px solid var(--border-soft);}
+    .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .section{break-inside:avoid-page;}
+  }
   @media(max-width:440px){.info-grid{grid-template-columns:1fr;}.info-cell:nth-child(odd){border-right:none;}.ba{grid-template-columns:1fr 1fr;}.metric-num{font-size:40px;}.consult-top{flex-wrap:wrap;}.c-badge{margin-left:0;}}
 </style>
 </head>
