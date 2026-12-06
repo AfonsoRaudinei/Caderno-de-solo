@@ -12,7 +12,7 @@ import 'package:soloforte/core/widgets/app_card.dart';
 import 'package:soloforte/core/widgets/app_dropdown.dart';
 import 'package:soloforte/core/constants/app_routes.dart';
 import 'package:soloforte/features/config/application/providers/calculos_provider.dart';
-import 'package:soloforte/features/config/presentation/config_controller.dart';
+import 'package:soloforte/features/config/application/config_controller.dart';
 import 'package:soloforte/features/config/application/providers/perfil_assets_provider.dart';
 import 'package:soloforte/features/analise/domain/entities/analise_solo.dart';
 import 'package:soloforte/features/analise/application/providers/analise_provider.dart';

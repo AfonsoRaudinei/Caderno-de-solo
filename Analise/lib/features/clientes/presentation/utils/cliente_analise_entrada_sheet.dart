@@ -1,8 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:soloforte/features/analise/presentation/flows/importar_analise_pdf_flow.dart';
-import 'package:soloforte/features/analise/presentation/flows/inserir_analise_manual_flow.dart';
+import 'package:soloforte/features/analise/application/flows/cliente_analise_entrada_actions.dart';
 
 /// Action sheet iOS para escolher importação PDF ou inserção manual.
 Future<void> showClienteAnaliseEntradaSheet(
@@ -20,10 +19,10 @@ Future<void> showClienteAnaliseEntradaSheet(
         CupertinoActionSheetAction(
           onPressed: () {
             Navigator.of(sheetContext).pop();
-            ImportarAnalisePdfFlow.executar(
+            ClienteAnaliseEntradaActions.importarPdf(
               context,
               ref,
-              clienteIdFixo: clienteId,
+              clienteId: clienteId,
             );
           },
           child: const Text('Importar PDF'),
@@ -31,11 +30,11 @@ Future<void> showClienteAnaliseEntradaSheet(
         CupertinoActionSheetAction(
           onPressed: () {
             Navigator.of(sheetContext).pop();
-            InserirAnaliseManualFlow.executar(
+            ClienteAnaliseEntradaActions.inserirManual(
               context,
               ref,
-              clienteIdFixo: clienteId,
-              clienteNomeFixo: clienteNome,
+              clienteId: clienteId,
+              clienteNome: clienteNome,
             );
           },
           child: const Text('Inserção Manual'),
