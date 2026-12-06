@@ -71,6 +71,17 @@ flutter build ipa "${BUILD_ARGS[@]}"
 if [ $? -eq 0 ]; then
   echo "✅ Build finalizada com sucesso!"
   echo "Nova versão gerada: $NEW_VERSION_STRING"
+
+  # Também gera o .app para o iOS Simulator (mesmo código, sem OCR MLKit).
+  # Falha aqui não invalida a IPA. Desative com SKIP_SIMULATOR_BUILD=true.
+  if [ "${SKIP_SIMULATOR_BUILD:-false}" != "true" ]; then
+    echo "📱 Gerando build para o simulador..."
+    if ./tool/build_simulator.sh "$NEW_BUILD_NUMBER"; then
+      echo "✅ Simulador: build/ios/simulator/Caderno de Solo.app"
+    else
+      echo "⚠️ Build do simulador falhou (a IPA continua válida)."
+    fi
+  fi
 else
   echo "❌ Erro ao compilar a IPA."
   exit 1

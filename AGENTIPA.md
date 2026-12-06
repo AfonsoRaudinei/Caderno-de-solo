@@ -140,6 +140,19 @@ Gate local, se houver IPA nova: `Analise/docs/release/FASE6_ENVIO_OPERACAO.md`.
 5. Executar `./tool/product_modules_guard.sh` e a validação relevante do app.
 6. Gerar a IPA via `./build_ios.sh <N>` com `SYNCFUSION_LICENSE_KEY` no ambiente.
 7. Registrar o resultado neste arquivo e, após o processamento, o status do Connect.
+8. Conferir o `.app` de simulador gerado junto da IPA (ver **Build de simulador**).
+
+## Build de simulador
+
+A IPA é build de aparelho e **não roda no simulador**. Por isso `./build_ios.sh` também chama
+`./tool/build_simulator.sh <N>` ao fim, com o mesmo número de build da IPA.
+
+- Saída: `Analise/build/ios/simulator/Caderno de Solo.app` (arm64, debug).
+- Instalar: `xcrun simctl install booted "build/ios/simulator/Caderno de Solo.app"` e `xcrun simctl launch booted com.soloforte.soloforte`.
+- Trabalha numa cópia temporária sem `google_mlkit_text_recognition` (não tem slice arm64 de simulador) e com o OCR stubado. O código do repositório não é alterado.
+- Limitação: OCR de PDF escaneado não funciona no simulador; PDF com texto nativo funciona. Build debug mostra faixas de overflow que não existem na IPA.
+- Falha do simulador não invalida a IPA. Para pular: `SKIP_SIMULATOR_BUILD=true ./build_ios.sh <N>`.
+- Isolado: `./tool/build_simulator.sh [N]` (usa o build do `pubspec` se omitido).
 
 ## Histórico de IPA
 
