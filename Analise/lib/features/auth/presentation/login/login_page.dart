@@ -97,20 +97,7 @@ class LoginPage extends HookConsumerWidget {
                             child: _LoginHeader(scale: scale),
                           ),
                         ),
-                        SizedBox(height: 12 * scale),
-                        AnimatedSlide(
-                          duration: const Duration(milliseconds: 460),
-                          curve: Curves.easeOutCubic,
-                          offset: reveal.value
-                              ? Offset.zero
-                              : const Offset(0, .045),
-                          child: AnimatedOpacity(
-                            duration: const Duration(milliseconds: 420),
-                            opacity: reveal.value ? 1 : 0,
-                            child: _AuthSegmentedControl(scale: scale),
-                          ),
-                        ),
-                        SizedBox(height: 14 * scale),
+                        SizedBox(height: 28 * scale),
                         AnimatedSlide(
                           duration: const Duration(milliseconds: 520),
                           curve: Curves.easeOutCubic,
@@ -177,60 +164,7 @@ class _LoginBackground extends StatelessWidget {
             ),
           ),
         ),
-        const Positioned.fill(child: _LeafDetailLayer()),
       ],
-    );
-  }
-}
-
-class _LeafDetailLayer extends StatelessWidget {
-  const _LeafDetailLayer();
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Stack(
-        children: [
-          Positioned(
-            right: -16,
-            top: -6,
-            child: Opacity(
-              opacity: 0.22,
-              child: SizedBox(
-                width: 160,
-                height: 220,
-                child: ClipRect(
-                  child: Align(
-                    alignment: Alignment.topRight,
-                    widthFactor: 0.24,
-                    child: Image.asset('assets/images/LOGIN.png',
-                        fit: BoxFit.cover),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: -24,
-            bottom: -10,
-            child: Opacity(
-              opacity: 0.16,
-              child: SizedBox(
-                width: 180,
-                height: 200,
-                child: ClipRect(
-                  child: Align(
-                    alignment: Alignment.bottomRight,
-                    widthFactor: 0.24,
-                    child: Image.asset('assets/images/LOGIN.png',
-                        fit: BoxFit.cover),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -277,16 +211,40 @@ class _LoginHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Center(
-          child: _LogoIcon(
-            assetPath: 'assets/soloforte.png',
-            size: 72 * scale,
+        _LogoIcon(assetPath: 'assets/soloforte.png', size: 88 * scale),
+        SizedBox(height: 16 * scale),
+        RichText(
+          textAlign: TextAlign.center,
+          text: TextSpan(
+            style: AppTextStyles.largeTitle.copyWith(
+              fontSize: 34 * scale,
+              height: 1.05,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0,
+            ),
+            children: const [
+              TextSpan(
+                text: 'Caderno de ',
+                style: TextStyle(color: AppColors.textPrimary),
+              ),
+              TextSpan(
+                text: 'Solo',
+                style: TextStyle(color: AppColors.vibrant),
+              ),
+            ],
           ),
         ),
-        SizedBox(height: 16 * scale),
-        _BrandCopy(scale: scale),
+        SizedBox(height: 10 * scale),
+        Container(
+          width: 44 * scale,
+          height: 3.5 * scale,
+          decoration: BoxDecoration(
+            color: AppColors.vibrant,
+            borderRadius: BorderRadius.circular(99),
+          ),
+        ),
       ],
     );
   }
@@ -307,229 +265,6 @@ class _LogoIcon extends StatelessWidget {
       width: size,
       height: size,
       child: Image.asset(assetPath, fit: BoxFit.contain),
-    );
-  }
-}
-
-class _BrandCopy extends StatelessWidget {
-  final double scale;
-  const _BrandCopy({required this.scale});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        RichText(
-          text: TextSpan(
-            style: AppTextStyles.largeTitle.copyWith(
-              fontSize: 43 * scale,
-              height: 1.0,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0,
-            ),
-            children: const [
-              TextSpan(
-                  text: 'Caderno\n',
-                  style: TextStyle(color: AppColors.textPrimary)),
-              TextSpan(
-                  text: 'de ', style: TextStyle(color: AppColors.textPrimary)),
-              TextSpan(
-                  text: 'Solo', style: TextStyle(color: AppColors.vibrant)),
-            ],
-          ),
-        ),
-        SizedBox(height: 8 * scale),
-        Container(
-          width: 50 * scale,
-          height: 3.6 * scale,
-          decoration: BoxDecoration(
-            color: AppColors.vibrant,
-            borderRadius: BorderRadius.circular(99),
-          ),
-        ),
-        SizedBox(height: 10 * scale),
-        _BrandMessageCarousel(scale: scale),
-      ],
-    );
-  }
-}
-
-class _BrandMessageCarousel extends HookWidget {
-  final double scale;
-  const _BrandMessageCarousel({required this.scale});
-
-  static const List<_BrandMessage> _messages = [
-    _BrandMessage(
-      highlight: 'Simples. Poderoso. Teu.',
-      description: 'A experiência e a sabedoria falam alto na lavoura.',
-    ),
-    _BrandMessage(
-      highlight: 'Tradição e tecnologia no mesmo solo.',
-      description: 'Reúna prática de campo e decisão técnica com mais clareza.',
-    ),
-    _BrandMessage(
-      highlight: 'Confiável para o dia a dia da propriedade.',
-      description:
-          'Acompanhe dados importantes sem perder o ritmo da operação.',
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final currentIndex = useState(0);
-
-    useEffect(() {
-      final timer = Stream.periodic(const Duration(seconds: 4)).listen((_) {
-        currentIndex.value = (currentIndex.value + 1) % _messages.length;
-      });
-      return timer.cancel;
-    }, const []);
-
-    return SizedBox(
-      height: 108 * scale,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 420),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0.0, 0.14),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              );
-            },
-            child: Column(
-              key: ValueKey<int>(currentIndex.value),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _messages[currentIndex.value].highlight,
-                  style: AppTextStyles.label.copyWith(
-                    color: AppColors.primary,
-                    fontSize: 13 * scale,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                SizedBox(height: 6 * scale),
-                Text(
-                  _messages[currentIndex.value].description,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecond,
-                    fontSize: 14 * scale,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Spacer(),
-          Row(
-            children: List.generate(
-              _messages.length,
-              (index) => AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                width: currentIndex.value == index ? 12 * scale : 6 * scale,
-                height: 6 * scale,
-                margin: EdgeInsets.only(right: 6 * scale),
-                decoration: BoxDecoration(
-                  color: currentIndex.value == index
-                      ? AppColors.primary
-                      : AppColors.border,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BrandMessage {
-  final String highlight;
-  final String description;
-
-  const _BrandMessage({required this.highlight, required this.description});
-}
-
-class _AuthSegmentedControl extends StatelessWidget {
-  final double scale;
-  const _AuthSegmentedControl({required this.scale});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.appPalette;
-    return Container(
-      padding: EdgeInsets.all(4 * scale),
-      decoration: BoxDecoration(
-        color: palette.card,
-        borderRadius: BorderRadius.circular(14 * scale),
-        border: Border.all(color: palette.border),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              padding: EdgeInsets.symmetric(vertical: 10 * scale),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(11 * scale),
-                color: AppColors.primary,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.20),
-                    blurRadius: 12,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Text(
-                AppStrings.login,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.label.copyWith(
-                  color: Colors.white,
-                  fontSize: 13 * scale,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => context.push(AppRoutes.cadastro),
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 10 * scale),
-                child: Text(
-                  AppStrings.cadastro,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.label.copyWith(
-                    color: AppColors.textSecond,
-                    fontSize: 13 * scale,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
