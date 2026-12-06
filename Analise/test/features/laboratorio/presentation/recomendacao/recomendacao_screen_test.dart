@@ -323,8 +323,6 @@ Future<void> _adicionarAmostra(WidgetTester tester, String analiseId) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(Key('amostra_option_$analiseId')));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('btn_concluir_amostras')));
-  await tester.pumpAndSettle();
 }
 
 Future<void> _setCalibracao(WidgetTester tester, String value) async {

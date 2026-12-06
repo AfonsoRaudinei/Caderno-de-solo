@@ -85,7 +85,7 @@ class ConfigRemoteDatasource {
           cacheControl: 'no-cache',
         ),
       );
-      return uploadTask.ref.getDownloadURL();
+      return await uploadTask.ref.getDownloadURL();
     } catch (error) {
       _throwFriendlyError(error);
     }

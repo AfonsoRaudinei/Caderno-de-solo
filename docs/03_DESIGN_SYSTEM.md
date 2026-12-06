@@ -75,3 +75,4 @@ Font-family: `.SF Pro Text` (fallback Roboto). Texts slightly letter-spaced e co
 - Fundo geral é `AppColors.bgSecondary` para reforçar o visual clean.  
 - `FloatingActionButton` (Análise) herda `AppColors.primary` e icon `+`.  
 - Componentes sempre usam `AppTextStyles` para manter consistência tipográfica.
+- Psicologia da interface: `docs/DESIGN_EMOCIONAL.md`. A paleta deste arquivo não muda por causa do guia.

@@ -16,7 +16,6 @@ import 'package:soloforte/features/config/application/config_controller.dart';
 import 'package:soloforte/features/config/application/providers/perfil_assets_provider.dart';
 import 'package:soloforte/features/analise/domain/entities/analise_solo.dart';
 import 'package:soloforte/features/analise/application/providers/analise_provider.dart';
-import 'package:soloforte/features/laboratorio/domain/entities/laudo_recomendacao.dart';
 import 'package:soloforte/features/laboratorio/presentation/calibracao/calibracao_controller.dart';
 import 'package:soloforte/features/laboratorio/presentation/providers/recomendacao_provider_real.dart';
 import 'package:soloforte/features/laboratorio/presentation/recomendacao/widgets/calcario_gesso_section.dart';
@@ -39,7 +38,6 @@ class RecomendacaoScreen extends ConsumerStatefulWidget {
 }
 
 class _RecomendacaoScreenState extends ConsumerState<RecomendacaoScreen> {
-  final _uuid = const Uuid();
   List<String> _analiseIdsSelecionados = [];
   String? _calibracaoIdSelecionada;
   bool _salvando = false;
@@ -401,60 +399,6 @@ class _RecomendacaoScreenState extends ConsumerState<RecomendacaoScreen> {
     } finally {
       if (mounted) setState(() => _exportando = false);
     }
-  }
-
-  // ignore: unused_element
-  LaudoRecomendacao _toLaudo(ResultadoRecomendacao resultado, String uid) {
-    return LaudoRecomendacao(
-      id: _uuid.v4(),
-      userId: uid,
-      analiseId: resultado.analise.id,
-      calibracaoId: resultado.calibracao.id,
-      talhao: resultado.calibracao.talhao,
-      fazenda: resultado.calibracao.fazenda,
-      cliente: resultado.calibracao.cliente,
-      cultura: resultado.calibracao.cultura,
-      safra: resultado.calibracao.safra,
-      laboratorio: resultado.analise.nome,
-      nomeCalibra: resultado.calibracao.nome,
-      geradaEm: resultado.geradaEm ?? DateTime.now(),
-      metodoCalagem: resultado.metodoCalagem,
-      doseCalcarioTHa: resultado.doseCalcarioTHa,
-      vAtual: resultado.analise.vPercent,
-      vEsperado: resultado.vEsperado,
-      caAtual: resultado.analise.ca,
-      caEsperado: resultado.caEsperado,
-      mgAtual: resultado.analise.mg,
-      mgEsperado: resultado.mgEsperado,
-      relacaoCaMg: resultado.relacaoCaMg,
-      parcelamento: resultado.parcelamento,
-      gessoIndicado: resultado.gesso.indicado,
-      gessoKgHa: resultado.gesso.doseKgHa.toDouble(),
-      modoFosforo: resultado.modoFosforo,
-      pSoloMgDm3: resultado.analise.p,
-      ncFosforo: resultado.ncFosforo,
-      doseP2O5KgHa: resultado.doseP2O5KgHa,
-      legacyP: resultado.legacyP,
-      criterioPotassio: resultado.criterioPotassio,
-      kSolo: resultado.analise.k,
-      ncPotassio: resultado.ncPotassio,
-      doseK2OKgHa: resultado.doseK2OKgHa,
-      micros: resultado.micros
-          .map(
-            (m) => {
-              'simbolo': m.elemento,
-              'via': m.via,
-              'fonte': m.fonte,
-              'doseElemento': m.dose,
-              'doseProduto': m.doseProduto,
-              'doseProdutoLabel': m.doseProdutoLabel,
-            },
-          )
-          .toList(),
-      avisos: resultado.avisos,
-      argumentos: resultado.argumentos,
-      status: LaudoStatus.completo,
-    );
   }
 }
 

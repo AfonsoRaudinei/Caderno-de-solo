@@ -2,7 +2,6 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soloforte/core/widgets/app_input.dart';
 import 'package:soloforte/data/repositories/auth_repository_impl.dart';
 import 'package:soloforte/domain/repositories/auth_repository.dart';
 import 'package:soloforte/features/analise/application/providers/analise_persistence_gateway.dart';
