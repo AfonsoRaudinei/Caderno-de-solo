@@ -243,6 +243,17 @@ void main() {
     expect(redirect, AppRoutes.login);
   });
 
+  test('a lista de histórico abre só dentro do laboratório', () {
+    expect(
+      resolveHistoricoEntradaRedirect(AppRoutes.historico),
+      AppRoutes.labHistorico,
+    );
+    expect(
+      resolveHistoricoEntradaRedirect('${AppRoutes.historico}/detalhe'),
+      isNull,
+    );
+  });
+
   test('não redireciona rota protegida quando sessão ativa', () {
     final redirect = resolveAppRedirect(
       path: AppRoutes.historico,

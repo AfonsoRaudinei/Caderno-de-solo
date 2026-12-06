@@ -83,6 +83,11 @@ class _ImportacaoConfiancaSheetState extends State<ImportacaoConfiancaSheet> {
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _selectedLabId,
+              dropdownColor: palette.cardStrong,
+              style: TextStyle(
+                fontSize: 15,
+                color: palette.textPrimary,
+              ),
               decoration: InputDecoration(
                 labelText: 'Laboratório',
                 filled: true,

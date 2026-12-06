@@ -88,6 +88,14 @@ String? resolveAppRedirect({
   return null;
 }
 
+/// A lista de histórico fica só em [AppRoutes.labHistorico].
+/// O detalhe em `/historico/detalhe` continua neste prefixo.
+@visibleForTesting
+String? resolveHistoricoEntradaRedirect(String path) {
+  if (path == AppRoutes.historico) return AppRoutes.labHistorico;
+  return null;
+}
+
 @visibleForTesting
 String? resolveRouterRedirect({
   required bool isBootstrapping,
@@ -268,9 +276,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.historico,
-        pageBuilder: (context, state) => const NoTransitionPage(
-          child: HistoricoPage(),
-        ),
+        redirect: (context, state) =>
+            resolveHistoricoEntradaRedirect(state.uri.path),
         routes: [
           GoRoute(
             path: 'detalhe',
@@ -362,13 +369,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                       GoRoute(
                         path: 'analises',
-                        builder: (context, state) {
+                        redirect: (context, state) {
                           final clienteId = state.pathParameters['id']!;
-                          return ClienteDetailScreen(
-                            key: ValueKey('cliente-detail-$clienteId-analises'),
-                            clienteId: clienteId,
-                            initialTab: ClienteDetailTab.analises,
-                          );
+                          return '${AppRoutes.clienteDetalhePath(clienteId)}?'
+                              '${AppRoutes.clienteTabQuery}=analises';
                         },
                       ),
                       GoRoute(

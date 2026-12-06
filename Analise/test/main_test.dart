@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:soloforte/core/config/app_config.dart';
 import 'package:soloforte/core/router/app_router.dart';
 import 'package:soloforte/data/datasources/lab_template_datasource.dart';
 import 'package:soloforte/features/config/application/providers/app_theme_mode_provider.dart';
@@ -58,7 +59,7 @@ void main() {
 
     final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(materialApp.debugShowCheckedModeBanner, isFalse);
-    expect(materialApp.title, 'Analise');
+    expect(materialApp.title, AppConfig.appName);
     expect(materialApp.routerConfig, isNotNull);
     expect(materialApp.locale, const Locale('pt', 'BR'));
   });

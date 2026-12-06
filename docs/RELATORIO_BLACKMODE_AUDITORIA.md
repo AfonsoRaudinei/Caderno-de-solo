@@ -32,7 +32,7 @@ Auditoria read-only em `Analise/lib/` mapeou **309 ocorrências** de cores hardc
 | `main_page.dart` | Main | ✅ Já conforme (lia `theme.scaffoldBackgroundColor`) |
 | `clientes_page.dart` | Clientes | ✅ Conforme via tema |
 | `analise_page.dart` | Análise | ✅ Conforme via tema |
-| `mapa_page.dart` | Mapa | ✅ Corrigida (cards info + overlay desenho) |
+| `mapa_page.dart` | Mapa | ✅ Corrigida (cards info) |
 | `lab_page.dart` | Laboratório | ✅ Conforme via tema |
 | `calibracao_page.dart` | Laboratório | ✅ Conforme via tema |
 | `calibracao_seletor_page.dart` | Laboratório | ✅ Conforme via tema |
@@ -124,9 +124,8 @@ Auditoria read-only em `Analise/lib/` mapeou **309 ocorrências** de cores hardc
 - `calibracao/widgets/calibracao_header_card.dart`
 - `referencias/absorcao_nutrientes_referencia_page.dart`
 
-**Mapa (2 arquivos)**
+**Mapa (1 arquivo)**
 - `mapa_page.dart`
-- `widgets/ferramentas_desenho_bottom_sheet.dart`
 
 **Culturas (4 arquivos)**
 - `widgets/source_type_pills.dart`
@@ -134,7 +133,7 @@ Auditoria read-only em `Analise/lib/` mapeou **309 ocorrências** de cores hardc
 - `widgets/nutrient_selector.dart`
 - `widgets/result_card.dart`
 
-**Total: 35 arquivos Dart** (+ skill `.cursor/rules/soloforte-blackmode.mdc`)
+**Total: 34 arquivos Dart** (+ skill `.cursor/rules/soloforte-blackmode.mdc`)
 
 ---
 

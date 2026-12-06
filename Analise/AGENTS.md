@@ -24,7 +24,7 @@ Camadas principais:
 2. Confirme a camada correta antes de implementar.
 3. Evite mexer em `pubspec.yaml`, rotas, tema, build iOS ou Firebase se o pedido nao exigir.
 4. Se tocar models gerados/freezed/json, verifique necessidade de `dart run build_runner build`.
-5. Se tocar UI, confira consistencia com `AppColors`, `AppTextStyles`, `AppDimens` e widgets compartilhados.
+5. Se tocar UI, confira consistencia com `AppColors`, `AppTextStyles`, `AppDimens`, widgets compartilhados e `docs/DESIGN_EMOCIONAL.md`.
 6. Nao altere dados, textos, campos ou arquivos que nao tenham sido citados no prompt ou no pedido atual.
 
 ## Performance Flutter

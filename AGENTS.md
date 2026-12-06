@@ -24,6 +24,7 @@ Antes de alterar qualquer coisa:
 ## Agentes locais
 
 - `.agents/flutter-code-reviewer.md`: revisor senior Flutter/Dart para parecer tecnico. Use quando o pedido mencionar agente revisor, revisao de codigo ou validacao tecnica das mudancas.
+- `docs/DESIGN_EMOCIONAL.md`: psicologia e design emocional da interface. Ler quando a tarefa mudar tela, copy ou navegacao.
 
 ## Raiz do app
 

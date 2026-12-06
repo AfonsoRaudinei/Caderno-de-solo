@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:soloforte/core/constants/app_routes.dart';
 import 'package:soloforte/core/theme/app_colors.dart';
 import 'package:soloforte/core/theme/app_text_styles.dart';
@@ -11,8 +10,16 @@ import 'package:soloforte/core/widgets/app_visual_components.dart';
 import 'package:soloforte/features/analise/domain/entities/analise_solo.dart';
 import 'package:soloforte/features/analise/domain/usecases/calcular_derivados_analise.dart';
 import 'package:soloforte/features/analise/presentation/formatters/analise_number_formatter.dart';
+import 'package:soloforte/features/analise/presentation/flows/analise_map_selection_flow.dart';
 import 'package:soloforte/features/analise/presentation/formatters/coordinate_formatter.dart';
 import 'package:soloforte/features/analise/presentation/providers/analise_provider.dart';
+import 'package:soloforte/features/analise/presentation/widgets/analise_detail_palette.dart';
+import 'package:soloforte/features/analise/presentation/widgets/analise_field_edit_sheet.dart';
+import 'package:soloforte/features/analise/presentation/widgets/analise_field_row.dart';
+import 'package:soloforte/features/analise/presentation/widgets/analise_header_info_line.dart';
+import 'package:soloforte/features/analise/presentation/widgets/analise_map_action_row.dart';
+import 'package:soloforte/features/analise/presentation/widgets/analise_section_title.dart';
+import 'package:soloforte/features/analise/services/analise_pdf_generator.dart';
 
 class AnaliseDetailScreen extends ConsumerStatefulWidget {
   final String analiseId;
@@ -26,9 +33,8 @@ class AnaliseDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _AnaliseDetailScreenState extends ConsumerState<AnaliseDetailScreen> {
-  static const String _analiseIcon = 'assets/icons/analises.png';
-
   bool _isEditing = false;
+  bool _exportandoPdf = false;
 
   void _toggleEditMode() => setState(() => _isEditing = !_isEditing);
 
@@ -78,7 +84,7 @@ class _AnaliseDetailScreenState extends ConsumerState<AnaliseDetailScreen> {
   }
 
   Widget _buildViewBody(BuildContext context, AnaliseSolo analise) {
-    final palette = _AnaliseDetailPalette.of(context);
+    final palette = AnaliseDetailPalette.of(context);
     final derivados = AnaliseDetailScreen._calc.call({
       'ca': analise.ca,
       'mg': analise.mg,
@@ -95,64 +101,51 @@ class _AnaliseDetailScreenState extends ConsumerState<AnaliseDetailScreen> {
         children: [
           AppSurface(
             showBorder: true,
-            child: Row(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppIconFrame(
-                  assetPath: _analiseIcon,
-                  size: AppDimens.cardIconSize,
-                  backgroundColor: Colors.transparent,
-                ),
-                const SizedBox(width: AppDimens.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        analise.talhao.trim().isEmpty
-                            ? 'Amostra de solo'
-                            : analise.talhao,
-                        style: AppTextStyles.headline.copyWith(
-                          fontSize: 20,
-                          color: palette.valueText,
-                        ),
-                      ),
-                      const SizedBox(height: AppDimens.xs),
-                      Text(
-                        analise.cultura.label,
-                        style: AppTextStyles.label.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: AppDimens.sm),
-                      _HeaderInfoLine(
-                        label: 'Produtor',
-                        value: analise.produtor,
-                        color: palette.mutedText,
-                      ),
-                      _HeaderInfoLine(
-                        label: 'Fazenda',
-                        value: analise.fazenda,
-                        color: palette.mutedText,
-                      ),
-                      _HeaderInfoLine(
-                        label: 'Nº Amostra',
-                        value: analise.numeroAmostra,
-                        color: palette.mutedText,
-                      ),
-                      _HeaderInfoLine(
-                        label: 'Safra',
-                        value: analise.safra,
-                        color: palette.mutedText,
-                      ),
-                      _HeaderInfoLine(
-                        label: 'Laboratório',
-                        value: analise.laboratorio,
-                        color: palette.mutedText,
-                      ),
-                    ],
+                Text(
+                  analise.talhao.trim().isEmpty
+                      ? 'Amostra de solo'
+                      : analise.talhao,
+                  style: AppTextStyles.headline.copyWith(
+                    fontSize: 20,
+                    color: palette.valueText,
                   ),
+                ),
+                const SizedBox(height: AppDimens.xs),
+                Text(
+                  analise.cultura.label,
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppDimens.sm),
+                AnaliseHeaderInfoLine(
+                  label: 'Produtor',
+                  value: analise.produtor,
+                  color: palette.mutedText,
+                ),
+                AnaliseHeaderInfoLine(
+                  label: 'Fazenda',
+                  value: analise.fazenda,
+                  color: palette.mutedText,
+                ),
+                AnaliseHeaderInfoLine(
+                  label: 'Nº Amostra',
+                  value: analise.numeroAmostra,
+                  color: palette.mutedText,
+                ),
+                AnaliseHeaderInfoLine(
+                  label: 'Safra',
+                  value: analise.safra,
+                  color: palette.mutedText,
+                ),
+                AnaliseHeaderInfoLine(
+                  label: 'Laboratório',
+                  value: analise.laboratorio,
+                  color: palette.mutedText,
                 ),
               ],
             ),
@@ -184,13 +177,10 @@ class _AnaliseDetailScreenState extends ConsumerState<AnaliseDetailScreen> {
                     icon: Icons.picture_as_pdf_outlined,
                     label: 'PDF',
                     color: AppColors.error,
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Baixando ou abrindo laudo anexado'),
-                        ),
-                      );
-                    },
+                    isLoading: _exportandoPdf,
+                    onTap: _exportandoPdf
+                        ? null
+                        : () => _exportarPdf(context, analise),
                   ),
                 ),
                 Expanded(
@@ -363,6 +353,21 @@ class _AnaliseDetailScreenState extends ConsumerState<AnaliseDetailScreen> {
     );
   }
 
+  Future<void> _exportarPdf(BuildContext context, AnaliseSolo analise) async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _exportandoPdf = true);
+    try {
+      await AnalisePdfGenerator.gerarEExportar(analise);
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Não foi possível gerar o PDF')),
+      );
+    } finally {
+      if (mounted) setState(() => _exportandoPdf = false);
+    }
+  }
+
   Future<void> _confirmDelete(BuildContext context, AnaliseSolo analise) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -387,24 +392,14 @@ class _AnaliseDetailScreenState extends ConsumerState<AnaliseDetailScreen> {
     }
   }
 
-  Widget _buildSectionTitle(String title, _AnaliseDetailPalette palette) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 2),
-      child: Text(
-        title,
-        style: AppTextStyles.label.copyWith(
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-          color: palette.sectionText,
-        ),
-      ),
-    );
+  Widget _buildSectionTitle(String title, AnaliseDetailPalette palette) {
+    return AnaliseSectionTitle(title: title, palette: palette);
   }
 
   Widget _buildDataRow(
     String label,
     String value,
-    _AnaliseDetailPalette palette, {
+    AnaliseDetailPalette palette, {
     String? fieldKey,
     AnaliseSolo? analise,
     bool isText = false,
@@ -412,97 +407,36 @@ class _AnaliseDetailScreenState extends ConsumerState<AnaliseDetailScreen> {
     final isVazio =
         value == '-' || value.isEmpty || value == 'N/A' || value == 'null';
     final canEdit = _isEditing && fieldKey != null && analise != null;
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: AppTextStyles.caption.copyWith(
-                color: palette.mutedText,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Flexible(
-            child: Text(
-              isVazio ? 'Não informado' : value,
-              textAlign: TextAlign.right,
-              style: AppTextStyles.body.copyWith(
-                fontWeight: FontWeight.w700,
-                color: isVazio ? Colors.orange : palette.valueText,
-              ),
-            ),
-          ),
-          if (canEdit) ...[
-            const SizedBox(width: 6),
-            Icon(Icons.edit_outlined, size: 14, color: palette.editIcon),
-          ],
-        ],
-      ),
-    );
 
-    if (!canEdit) return row;
-
-    return InkWell(
-      key: ValueKey('edit_row_$fieldKey'),
-      borderRadius: BorderRadius.circular(10),
-      onTap: () => _editField(
-        analise: analise,
-        fieldKey: fieldKey,
-        label: label,
-        currentValue: isVazio ? '' : value,
-        isText: isText,
-      ),
-      child: row,
+    return AnaliseFieldRow(
+      label: label,
+      value: isVazio ? '' : value,
+      palette: palette,
+      fieldKey: canEdit ? fieldKey : null,
+      showEditHint: canEdit,
+      onTap: canEdit
+          ? () => _editField(
+                analise: analise,
+                fieldKey: fieldKey,
+                label: label,
+                currentValue: isVazio ? '' : value,
+                isText: isText,
+              )
+          : null,
     );
   }
 
   Widget _buildMapActionRow(
     String label,
     String value,
-    _AnaliseDetailPalette palette, {
+    AnaliseDetailPalette palette, {
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      key: const ValueKey('select_location_on_map'),
-      borderRadius: BorderRadius.circular(8),
+    return AnaliseMapActionRow(
+      label: label,
+      value: value,
+      palette: palette,
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.caption.copyWith(
-                  color: palette.mutedText,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Flexible(
-              child: Text(
-                value,
-                textAlign: TextAlign.right,
-                style: AppTextStyles.body.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: palette.valueText,
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Icon(Icons.map_outlined, size: 16, color: palette.editIcon),
-          ],
-        ),
-      ),
     );
   }
 
@@ -515,22 +449,14 @@ class _AnaliseDetailScreenState extends ConsumerState<AnaliseDetailScreen> {
   double? _labOrDerived(num? labValue, num? derivedValue) =>
       labValue?.toDouble() ?? derivedValue?.toDouble();
 
-  String _mapRoute(AnaliseSolo analise, {bool selectionMode = false}) {
-    final params = {
-      'analiseId': analise.id,
-      if (selectionMode) 'selectionMode': 'true',
-    };
-    final query = Uri(queryParameters: params).query;
-    return '${AppRoutes.mapa}?$query';
-  }
-
   void _openMapForView(AnaliseSolo analise) {
-    context.go(_mapRoute(analise));
+    context.go('${AppRoutes.mapa}?analiseId=${analise.id}');
   }
 
   Future<void> _openMapForSelection(AnaliseSolo analise) async {
-    final result = await context.push<LatLng>(
-      _mapRoute(analise, selectionMode: true),
+    final result = await AnaliseMapSelectionFlow.selecionarPonto(
+      context,
+      analiseId: analise.id,
     );
     if (result == null) return;
 
@@ -552,80 +478,25 @@ class _AnaliseDetailScreenState extends ConsumerState<AnaliseDetailScreen> {
     required String currentValue,
     required bool isText,
   }) async {
-    final controller = TextEditingController(text: currentValue);
-    String? newValue;
-    try {
-      newValue = await showModalBottomSheet<String>(
-        context: context,
-        isScrollControlled: true,
-        builder: (context) {
-          final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-          return Padding(
-            padding: EdgeInsets.fromLTRB(20, 18, 20, bottomInset + 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: controller,
-                  autofocus: true,
-                  keyboardType: isText
-                      ? TextInputType.text
-                      : const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: 'Deixe vazio para marcar como não informado',
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancelar'),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: () =>
-                          Navigator.pop(context, controller.text.trim()),
-                      child: const Text('Salvar'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        },
-      );
-    } finally {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        controller.dispose();
-      });
-    }
+    final newValue = await showAnaliseFieldEditSheet(
+      context: context,
+      label: label,
+      currentValue: currentValue,
+      isText: isText,
+    );
 
     if (newValue == null) return;
 
     final AnaliseSolo updated;
     if (fieldKey == 'latLong') {
-      final coordinates = CoordinateFormatter.parseCombined(newValue);
-      if (newValue.trim().isNotEmpty && coordinates == null) {
+      if (newValue.trim().isEmpty) {
+        updated = _copyWithEditedCoordinates(analise, null);
+      } else {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Informe Lat/Long no formato -10.510193, -48.315852'),
-          ),
-        );
-        return;
+        final coordinates = parseLatLongEditResult(context, newValue);
+        if (coordinates == null) return;
+        updated = _copyWithEditedCoordinates(analise, coordinates);
       }
-      updated = _copyWithEditedCoordinates(analise, coordinates);
     } else {
       updated = _copyWithEditedField(
         analise,
@@ -781,33 +652,6 @@ class _AnaliseDetailScreenState extends ConsumerState<AnaliseDetailScreen> {
   }
 }
 
-class _AnaliseDetailPalette {
-  const _AnaliseDetailPalette({
-    required this.valueText,
-    required this.mutedText,
-    required this.sectionText,
-    required this.divider,
-    required this.editIcon,
-  });
-
-  final Color valueText;
-  final Color mutedText;
-  final Color sectionText;
-  final Color divider;
-  final Color editIcon;
-
-  factory _AnaliseDetailPalette.of(BuildContext context) {
-    final theme = Theme.of(context);
-    return _AnaliseDetailPalette(
-      valueText: theme.colorScheme.onSurface,
-      mutedText: theme.colorScheme.onSurfaceVariant,
-      sectionText: theme.colorScheme.onSurface,
-      divider: theme.dividerColor,
-      editIcon: theme.colorScheme.primary,
-    );
-  }
-}
-
 extension on String {
   String? get nullIfEmpty {
     final trimmed = trim();
@@ -815,47 +659,19 @@ extension on String {
   }
 }
 
-class _HeaderInfoLine extends StatelessWidget {
-  const _HeaderInfoLine({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final displayValue = value.trim().isEmpty ? 'Não informado' : value.trim();
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 3),
-      child: Text(
-        '$label: $displayValue',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.caption.copyWith(
-          color: color,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    );
-  }
-}
-
 class _ActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final Color color;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final bool isLoading;
 
   const _ActionButton({
     required this.icon,
     required this.label,
     required this.color,
     required this.onTap,
+    this.isLoading = false,
   });
 
   @override
@@ -863,7 +679,7 @@ class _ActionButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap,
+        onTap: isLoading ? null : onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -877,7 +693,15 @@ class _ActionButton extends StatelessWidget {
                   color: color.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: color, size: 22),
+                child: isLoading
+                    ? Padding(
+                        padding: const EdgeInsets.all(9),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: color,
+                        ),
+                      )
+                    : Icon(icon, color: color, size: 22),
               ),
               const SizedBox(height: 6),
               Text(

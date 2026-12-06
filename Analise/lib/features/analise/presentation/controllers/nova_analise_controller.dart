@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:soloforte/domain/services/location_service.dart';
 import 'package:soloforte/features/analise/application/observability/analise_telemetry.dart';
 import 'package:soloforte/features/analise/application/providers/analise_telemetry_provider.dart';
 import 'package:soloforte/features/analise/domain/entities/analise_solo.dart';
@@ -12,13 +11,13 @@ import 'package:soloforte/features/analise/domain/validation/analise_data_contra
 import 'package:soloforte/features/analise/presentation/formatters/coordinate_formatter.dart';
 import 'package:uuid/uuid.dart';
 
-/// Estado do controller da tabela de nova análise
+/// Estado do controller do formulário manual de nova análise.
 class NovaAnaliseState {
-  final List<AnaliseDraft> analises;
+  final AnaliseDraft analise;
   final bool isSaving;
   final String? error;
   final ValidationSnapshot validation;
-  final String? highlightedCellKey;
+  final String? highlightedFieldKey;
   final int issueCursor;
 
   // Campos globais de nível de laudo (Zona 1)
@@ -26,68 +25,70 @@ class NovaAnaliseState {
   final String laudoFazenda;
   final String laudoLaboratorio;
   final String laudoSafra;
+  final String? clienteIdFixo;
 
   const NovaAnaliseState({
-    required this.analises,
+    required this.analise,
     this.isSaving = false,
     this.error,
     this.validation = ValidationSnapshot.empty,
-    this.highlightedCellKey,
+    this.highlightedFieldKey,
     this.issueCursor = 0,
     this.laudoProdutor = '',
     this.laudoFazenda = '',
     this.laudoLaboratorio = '',
     this.laudoSafra = '',
+    this.clienteIdFixo,
   });
 
   NovaAnaliseState copyWith({
-    List<AnaliseDraft>? analises,
+    AnaliseDraft? analise,
     bool? isSaving,
     String? error,
     bool clearError = false,
     ValidationSnapshot? validation,
-    String? highlightedCellKey,
-    bool clearHighlightedCell = false,
+    String? highlightedFieldKey,
+    bool clearHighlightedField = false,
     int? issueCursor,
     String? laudoProdutor,
     String? laudoFazenda,
     String? laudoLaboratorio,
     String? laudoSafra,
+    String? clienteIdFixo,
+    bool clearClienteIdFixo = false,
   }) {
     return NovaAnaliseState(
-      analises: analises ?? this.analises,
+      analise: analise ?? this.analise,
       isSaving: isSaving ?? this.isSaving,
       error: clearError ? null : (error ?? this.error),
       validation: validation ?? this.validation,
-      highlightedCellKey: clearHighlightedCell
+      highlightedFieldKey: clearHighlightedField
           ? null
-          : (highlightedCellKey ?? this.highlightedCellKey),
+          : (highlightedFieldKey ?? this.highlightedFieldKey),
       issueCursor: issueCursor ?? this.issueCursor,
       laudoProdutor: laudoProdutor ?? this.laudoProdutor,
       laudoFazenda: laudoFazenda ?? this.laudoFazenda,
       laudoLaboratorio: laudoLaboratorio ?? this.laudoLaboratorio,
       laudoSafra: laudoSafra ?? this.laudoSafra,
+      clienteIdFixo:
+          clearClienteIdFixo ? null : (clienteIdFixo ?? this.clienteIdFixo),
     );
   }
 }
 
-/// Controller da tabela planilha (uso interno/testes; sem rota de tela).
+/// Controller do formulário manual de nova análise (uma amostra por sessão).
 class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
   final Ref _ref;
   final _calc = const CalcularDerivadosAnalise();
   final _validator = const AnaliseValidationEngine();
   final _uuid = const Uuid();
-  final LocationService _locationService = LocationServiceImpl();
-
-  /// Máximo de colunas (amostras) permitido
-  static const int maxColunas = 6;
 
   NovaAnaliseController(this._ref, {AnaliseSolo? analiseParaEditar})
       : super(
           NovaAnaliseState(
-            analises: analiseParaEditar != null
-                ? [AnaliseDraft.fromAnaliseSolo(analiseParaEditar)]
-                : [AnaliseDraft.empty()],
+            analise: analiseParaEditar != null
+                ? AnaliseDraft.fromAnaliseSolo(analiseParaEditar)
+                : AnaliseDraft.empty(),
             laudoProdutor: analiseParaEditar?.produtor ?? '',
             laudoFazenda: analiseParaEditar?.fazenda ?? '',
             laudoLaboratorio: analiseParaEditar?.laboratorio ?? '',
@@ -97,40 +98,30 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
     _refreshValidation();
   }
 
-  // ── Gerência de colunas ────────────────────────────────────────────────
-
-  void adicionarAnalise() {
-    if (state.analises.length >= maxColunas) return;
+  void configurarContextoCliente({
+    String? clienteIdFixo,
+    String? clienteNomeFixo,
+  }) {
+    final idFixo = clienteIdFixo?.trim();
+    final nomeFixo = clienteNomeFixo?.trim();
     state = state.copyWith(
-      analises: [...state.analises, AnaliseDraft.empty()],
-      issueCursor: 0,
-      clearHighlightedCell: true,
+      clienteIdFixo: (idFixo != null && idFixo.isNotEmpty) ? idFixo : null,
+      laudoProdutor: (nomeFixo != null && nomeFixo.isNotEmpty)
+          ? nomeFixo
+          : state.laudoProdutor,
     );
-    _refreshValidation();
   }
 
-  void removerAnalise(int index) {
-    if (state.analises.length <= 1) return;
-    final updated = [...state.analises]..removeAt(index);
-    state = state.copyWith(
-      analises: updated,
-      issueCursor: 0,
-      clearHighlightedCell: true,
-    );
-    _refreshValidation();
-  }
-
-  void atualizarCampo(int index, String campo, dynamic valor) {
+  void atualizarCampo(String campo, dynamic valor) {
     final texto = valor?.toString() ?? '';
     final coordenadas = CoordinateFormatter.parseCombined(texto);
 
-    final updated = [...state.analises];
+    AnaliseDraft updated = state.analise;
     if (texto.trim().isEmpty && (campo == 'latitude' || campo == 'longitude')) {
-      updated[index] =
-          updated[index].withField('latitude', '').withField('longitude', '');
+      updated = updated.withField('latitude', '').withField('longitude', '');
     } else if (coordenadas != null &&
         (campo == 'latitude' || campo == 'longitude')) {
-      updated[index] = updated[index]
+      updated = updated
           .withField(
             'latitude',
             coordenadas.latitude.toStringAsFixed(8),
@@ -140,10 +131,11 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
             coordenadas.longitude.toStringAsFixed(8),
           );
     } else {
-      updated[index] = updated[index].withField(campo, texto);
+      updated = updated.withField(campo, texto);
     }
+
     state = state.copyWith(
-      analises: updated,
+      analise: updated,
       clearError: true,
     );
     _refreshValidation();
@@ -167,7 +159,7 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
     state = state.copyWith(
       laudoLaboratorio: valor,
       issueCursor: 0,
-      clearHighlightedCell: true,
+      clearHighlightedField: true,
       clearError: true,
     );
     _refreshValidation();
@@ -178,28 +170,6 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
       laudoSafra: valor,
       clearError: true,
     );
-  }
-
-  Future<String?> capturarGps(int analiseIndex) async {
-    try {
-      final location = await _locationService.capturar();
-      atualizarCampo(
-        analiseIndex,
-        'latitude',
-        location.latitude.toStringAsFixed(8),
-      );
-      atualizarCampo(
-        analiseIndex,
-        'longitude',
-        location.longitude.toStringAsFixed(8),
-      );
-      atualizarCampo(analiseIndex, 'descricaoLocal', location.enderecoResumido);
-      return null;
-    } on LocationException catch (e) {
-      return e.message;
-    } catch (_) {
-      return 'Não foi possível capturar o GPS agora. Tente novamente.';
-    }
   }
 
   // ── Derivados ──────────────────────────────────────────────────────────
@@ -215,39 +185,35 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
     });
   }
 
-  List<Map<String, double>> get todosDerivados =>
-      state.analises.map(calcularDerivados).toList();
+  Map<String, double> get derivados => calcularDerivados(state.analise);
 
   // ── Importação ─────────────────────────────────────────────────────────
 
-  /// Carrega dados importados de um laboratório.
-  /// Cada item da lista é um mapa com chaves canônicas.
+  /// Carrega a primeira amostra importada no rascunho manual.
   void carregarDeImportacao(List<Map<String, dynamic>> dados) {
     if (dados.isEmpty) return;
-    final drafts = dados.map(AnaliseDraft.fromImportMap).toList();
     state = state.copyWith(
-      analises: drafts,
+      analise: AnaliseDraft.fromImportMap(dados.first),
       issueCursor: 0,
-      clearHighlightedCell: true,
+      clearHighlightedField: true,
       clearError: true,
     );
     _refreshValidation();
   }
 
-  /// Converte uma [AnaliseSolo] importada para o formato de rascunho.
+  /// Converte uma [AnaliseSolo] importada ou existente para o rascunho manual.
   void carregarDeAnaliseSolo(List<AnaliseSolo> analises) {
     if (analises.isEmpty) return;
 
     final first = analises.first;
-    final drafts = analises.map(AnaliseDraft.fromAnaliseSolo).toList();
     state = state.copyWith(
-      analises: drafts,
+      analise: AnaliseDraft.fromAnaliseSolo(first),
       laudoProdutor: first.produtor,
       laudoFazenda: first.fazenda,
       laudoLaboratorio: first.laboratorio,
       laudoSafra: first.safra,
       issueCursor: 0,
-      clearHighlightedCell: true,
+      clearHighlightedField: true,
       clearError: true,
     );
     _refreshValidation();
@@ -259,18 +225,13 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
           .where((i) => i.severity == ValidationSeverity.error),
       ...state.validation.issues
           .where((i) => i.severity == ValidationSeverity.warning),
-    ]..sort((a, b) {
-        if (a.columnIndex != b.columnIndex) {
-          return a.columnIndex.compareTo(b.columnIndex);
-        }
-        return a.fieldLabel.compareTo(b.fieldLabel);
-      });
+    ]..sort((a, b) => a.fieldLabel.compareTo(b.fieldLabel));
     if (ordered.isEmpty) return null;
 
     final cursor = state.issueCursor % ordered.length;
     final issue = ordered[cursor];
     state = state.copyWith(
-      highlightedCellKey: issue.cellKey,
+      highlightedFieldKey: issue.fieldKey,
       issueCursor: cursor + 1,
     );
     return issue;
@@ -285,29 +246,23 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
 
   List<AnaliseSolo> montarAnalisesParaSalvar() {
     _refreshValidation();
-    final total = state.analises.length;
-    final analisesParaSalvar = <AnaliseSolo>[];
+    const columnIndex = 0;
+    final draftOriginal = state.analise;
+    final normalizedFields = state.validation.normalizedColumns.isNotEmpty
+        ? state.validation.normalizedColumns.first
+        : draftOriginal.fields;
+    final draft = draftOriginal.copyWith(fields: normalizedFields);
 
-    for (var i = 0; i < total; i++) {
-      final draftOriginal = state.analises[i];
-      final normalizedFields = i < state.validation.normalizedColumns.length
-          ? state.validation.normalizedColumns[i]
-          : draftOriginal.fields;
-      final draft = draftOriginal.copyWith(fields: normalizedFields);
-
-      analisesParaSalvar.add(
-        draft.toEntity(
-          uuid: _uuid,
-          laudoProdutor: state.laudoProdutor,
-          laudoFazenda: state.laudoFazenda,
-          laudoLaboratorio: state.laudoLaboratorio,
-          laudoSafra: state.laudoSafra,
-          validationSnapshot: state.validation.metadataForColumn(i),
-        ),
-      );
-    }
-
-    return analisesParaSalvar;
+    return [
+      draft.toEntity(
+        uuid: _uuid,
+        laudoProdutor: state.laudoProdutor,
+        laudoFazenda: state.laudoFazenda,
+        laudoLaboratorio: state.laudoLaboratorio,
+        laudoSafra: state.laudoSafra,
+        validationSnapshot: state.validation.metadataForColumn(columnIndex),
+      ),
+    ];
   }
 
   Future<SaveBatchResult> salvarImportadas(List<AnaliseSolo> analises) async {
@@ -380,7 +335,7 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
         labId: state.laudoLaboratorio.trim().isEmpty
             ? null
             : state.laudoLaboratorio,
-        columnCount: state.analises.length,
+        columnCount: 1,
         status: 'started',
       );
 
@@ -392,7 +347,7 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
           labId: state.laudoLaboratorio.trim().isEmpty
               ? null
               : state.laudoLaboratorio,
-          columnCount: state.analises.length,
+          columnCount: 1,
           status: 'blocked',
           durationMs: saveWatch.elapsedMilliseconds,
           errorCode: 'SAVE_VALIDATION_BLOCKED',
@@ -509,7 +464,7 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
         labId: state.laudoLaboratorio.trim().isEmpty
             ? null
             : state.laudoLaboratorio,
-        columnCount: state.analises.length,
+        columnCount: 1,
         batchId: batchId,
         idempotencyKeyHash: idempotencyKeyHash,
         status: 'failed',
@@ -533,15 +488,16 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
 
   void _refreshValidation() {
     final validation = _validator.validate(
-      drafts: state.analises,
+      drafts: [state.analise],
       labDisplayName: state.laudoLaboratorio,
     );
-    final keepHighlight = state.highlightedCellKey != null &&
-        validation.issues
-            .any((issue) => issue.cellKey == state.highlightedCellKey);
+    final keepHighlight = state.highlightedFieldKey != null &&
+        validation.issues.any(
+          (issue) => issue.fieldKey == state.highlightedFieldKey,
+        );
     state = state.copyWith(
       validation: validation,
-      clearHighlightedCell: !keepHighlight,
+      clearHighlightedField: !keepHighlight,
     );
   }
 
@@ -550,15 +506,14 @@ class NovaAnaliseController extends StateNotifier<NovaAnaliseState> {
     final fazenda = state.laudoFazenda.trim();
     final laboratorio = state.laudoLaboratorio.trim();
     final safra = state.laudoSafra.trim();
+    final vinculoClienteFixo = state.clienteIdFixo?.trim().isNotEmpty == true;
 
     if (produtor.trim().isEmpty) return 'Informe o produtor antes de salvar.';
-    if (fazenda.isEmpty) return 'Informe a fazenda antes de salvar.';
+    if (fazenda.isEmpty && !vinculoClienteFixo) {
+      return 'Informe a fazenda antes de salvar.';
+    }
     if (laboratorio.isEmpty) return 'Selecione o laboratório antes de salvar.';
     if (safra.isEmpty) return 'Informe a safra antes de salvar.';
-
-    if (state.analises.isEmpty) {
-      return 'Adicione ao menos uma análise.';
-    }
 
     return null; // avisos de validação não bloqueiam o salvamento
   }

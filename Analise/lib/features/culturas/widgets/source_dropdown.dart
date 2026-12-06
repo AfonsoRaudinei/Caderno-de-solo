@@ -32,15 +32,16 @@ class SourceDropdown extends ConsumerWidget {
             child: Text(
               'Escolher...',
               style: AppTextStyles.body.copyWith(
-                color: AppColors.textTertiary,
+                color: palette.textTertiary,
               ),
             ),
           ),
           isExpanded: true,
           padding: const EdgeInsets.symmetric(horizontal: AppDimens.lg),
-          icon: const Icon(
+          dropdownColor: palette.cardStrong,
+          icon: Icon(
             Icons.keyboard_arrow_down_rounded,
-            color: AppColors.textSecond,
+            color: palette.textSecondary,
           ),
           borderRadius: BorderRadius.circular(AppDimens.radiusLg),
           items: sources

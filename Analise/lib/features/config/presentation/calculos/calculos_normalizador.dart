@@ -56,7 +56,7 @@ class CalculosNormalizador {
 
     final sb = _valorOpcional(
       analise.sb,
-      _somarBases(ca: ca, mg: mg, k: k, na: na),
+      _somarBases(ca: ca, mg: mg, k: k),
     );
     final ctcEfetiva = _valorOpcional(
       analise.ctcEfetiva,
@@ -337,10 +337,9 @@ class CalculosNormalizador {
     required double? ca,
     required double? mg,
     required double? k,
-    required double? na,
   }) {
     if (ca == null || mg == null || k == null) return null;
-    return ca + mg + k + (na ?? 0.0);
+    return ca + mg + k;
   }
 
   double? _derivarHAl(

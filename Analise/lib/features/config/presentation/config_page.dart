@@ -119,7 +119,7 @@ Future<void> _showTipoPerfilSheet(BuildContext context, WidgetRef ref) async {
   await showCupertinoModalPopup<void>(
     context: context,
     builder: (sheetContext) => CupertinoActionSheet(
-      title: const Text('Tipo de Perfil'),
+      title: const Text('Tipo de perfil'),
       actions: opcoes
           .map(
             (op) => CupertinoActionSheetAction(
@@ -176,7 +176,14 @@ class ConfigPage extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                const _SectionLabel('PERFIL'),
+                Text(
+                  'O caderno, do seu jeito.',
+                  style: AppTextStyles.body.copyWith(
+                    color: palette.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const _SectionLabel('Perfil'),
                 _CardSection(
                   children: [
                     profileAsync.when(
@@ -201,21 +208,21 @@ class ConfigPage extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                const _SectionLabel('IDENTIDADE VISUAL'),
+                const _SectionLabel('Identidade visual'),
                 const _IdentidadeVisualCard(),
                 const SizedBox(height: 24),
-                const _SectionLabel('APARÊNCIA'),
+                const _SectionLabel('Aparência'),
                 const _CardSection(
                   children: [
                     _ThemeModeRow(),
                   ],
                 ),
                 const SizedBox(height: 24),
-                const _SectionLabel('MODELOS E COMUNICAÇÃO'),
+                const _SectionLabel('Modelos e comunicação'),
                 _CardSection(
                   children: [
                     _ProfileChevronRow(
-                      label: 'Modelos de Laboratório',
+                      label: 'Modelos de laboratório',
                       subtitle: 'Unidades, campos e leitura de PDFs',
                       icon: CupertinoIcons.lab_flask,
                       onTap: () => context.push(AppRoutes.configLabTemplates),
@@ -230,18 +237,18 @@ class ConfigPage extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                const _SectionLabel('SINCRONIZAÇÃO DE DADOS'),
+                const _SectionLabel('Sincronização'),
                 const _CardSection(
                   children: [
                     _MigracaoVinculosRow(),
                   ],
                 ),
                 const SizedBox(height: 24),
-                const _SectionLabel('DADOS DO DISPOSITIVO'),
+                const _SectionLabel('Dados do dispositivo'),
                 _CardSection(
                   children: [
                     _ProfileChevronRow(
-                      label: 'Limpar Dados Locais',
+                      label: 'Limpar dados locais',
                       subtitle: 'Remove apenas dados salvos neste aparelho',
                       icon: CupertinoIcons.trash,
                       isDestructive: true,
@@ -286,11 +293,11 @@ class ConfigPage extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                const _SectionLabel('ZONA DE PERIGO'),
+                const _SectionLabel('Conta'),
                 _CardSection(
                   children: [
                     _ProfileChevronRow(
-                      label: 'Excluir Conta',
+                      label: 'Excluir conta',
                       subtitle: 'Remove conta e dados permanentemente',
                       icon: CupertinoIcons.delete,
                       isDestructive: true,
@@ -405,7 +412,7 @@ class ConfigPage extends ConsumerWidget {
                     ),
                     const _Divider(),
                     _ProfileChevronRow(
-                      label: 'Sair da Conta',
+                      label: 'Sair da conta',
                       subtitle: 'Desconecta este dispositivo',
                       icon: CupertinoIcons.square_arrow_right,
                       isDestructive: true,
@@ -461,7 +468,8 @@ class ConfigPage extends ConsumerWidget {
                 const SizedBox(height: 24),
                 const Center(
                   child: _CalculosAccessVersion(
-                    versionLabel: 'Analise v1.0.1',
+                    versionLabel:
+                        '${AppConfig.appName} v${AppConfig.appVersion}',
                   ),
                 ),
                 const SizedBox(height: 40),
@@ -747,11 +755,8 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4, bottom: 6, top: 2),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
+        style: AppTextStyles.sectionLabel.copyWith(
           color: palette.textSecondary,
-          letterSpacing: 0.5,
         ),
       ),
     );
@@ -809,7 +814,7 @@ class _ProfileRows extends StatelessWidget {
         _ProfileRow(label: 'E-mail', value: email),
         const _Divider(),
         _ProfileRow(
-          label: 'Tipo de Perfil',
+          label: 'Tipo de perfil',
           value: tipo,
           onTap: () => _showTipoPerfilSheet(pageContext, ref),
         ),
@@ -826,7 +831,10 @@ class _ProfileRows extends StatelessWidget {
           ),
         ),
         const _Divider(),
-        const _ProfileChevronRow(label: 'Alterar senha'),
+        const _ProfileChevronRow(
+          label: 'Alterar senha',
+          subtitle: 'Troca a senha desta conta.',
+        ),
       ],
     );
   }
@@ -870,12 +878,24 @@ class _ThemeModeRow extends ConsumerWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              'Modo Black',
-              style: TextStyle(
-                fontSize: 15,
-                color: palette.textPrimary,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Modo Black',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: palette.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Fundo grafite e azul no toque.',
+                  style: AppTextStyles.caption.copyWith(
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
           CupertinoSwitch(

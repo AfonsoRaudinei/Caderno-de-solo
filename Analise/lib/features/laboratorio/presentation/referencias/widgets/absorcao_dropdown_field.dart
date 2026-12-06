@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:soloforte/core/theme/app_text_styles.dart';
 import 'package:soloforte/core/theme/app_theme_palette.dart';
-import 'package:soloforte/features/laboratorio/presentation/referencias/absorcao_nutrientes_data.dart';
 
 /// Campo dropdown padronizado da tela de absorção de nutrientes.
 /// Extraído de absorcao_nutrientes_referencia_page.dart (_buildDropdownField) — FASE 3.
@@ -32,7 +31,7 @@ class AbsorcaoDropdownField<T> extends StatelessWidget {
           label,
           style: AppTextStyles.label.copyWith(
             fontSize: 13,
-            color: AbsorcaoNutrientesCores.mutedText(isDark: palette.isDark),
+            color: palette.textSecondary,
           ),
         ),
         const SizedBox(height: 6),
@@ -60,11 +59,14 @@ class AbsorcaoDropdownField<T> extends StatelessWidget {
           onChanged: onChanged,
           decoration: InputDecoration(
             filled: true,
-            fillColor:
-                AbsorcaoNutrientesCores.inputFill(isDark: palette.isDark),
+            fillColor: palette.inputFill,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
+              borderSide: BorderSide(color: palette.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: palette.border),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,

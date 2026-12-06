@@ -30,11 +30,6 @@ class ModulosBottomSheet extends ConsumerWidget {
         route: AppRoutes.lab,
       ),
       (
-        titulo: 'Histórico',
-        icon: CupertinoIcons.clock,
-        route: AppRoutes.labHistorico,
-      ),
-      (
         titulo: 'Config',
         icon: CupertinoIcons.settings,
         route: AppRoutes.config,

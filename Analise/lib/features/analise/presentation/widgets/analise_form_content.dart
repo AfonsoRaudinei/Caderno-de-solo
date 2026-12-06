@@ -13,20 +13,30 @@ import 'package:soloforte/features/analise/domain/persistence/save_batch.dart';
 import 'package:soloforte/features/analise/domain/validation/analise_data_contract.dart';
 import 'package:soloforte/features/analise/presentation/controllers/nova_analise_controller.dart';
 import 'package:soloforte/features/analise/presentation/flows/vincular_hierarquia_salvar_flow.dart';
-import 'package:soloforte/features/analise/presentation/widgets/analise_table_widget.dart';
+import 'package:soloforte/features/analise/presentation/widgets/analise_detail_palette.dart';
+import 'package:soloforte/features/analise/presentation/widgets/analise_field_edit_sheet.dart';
+import 'package:soloforte/features/analise/presentation/widgets/analise_header_info_line.dart';
+import 'package:soloforte/features/analise/presentation/widgets/analise_manual_form_widget.dart';
+import 'package:soloforte/features/analise/presentation/widgets/cliente_travado_secao.dart';
 import 'package:soloforte/features/analise/presentation/widgets/importacao_bottom_sheet.dart';
 import 'package:soloforte/features/analise/presentation/widgets/importacao_confianca_sheet.dart';
 
-const _brandGreen = AppColors.success;
-const _darkGreen = AppColors.success;
-const _mint = AppColors.bgSuccess;
+const _laboratoriosManualForm = [
+  AppDropdownItem(value: 'Sellar', label: 'Sellar'),
+  AppDropdownItem(value: 'Exata Brasil', label: 'Exata Brasil'),
+  AppDropdownItem(value: 'IBRA', label: 'IBRA'),
+  AppDropdownItem(value: 'Solum Lab', label: 'Solum Lab'),
+  AppDropdownItem(value: 'MB Agro', label: 'MB Agro'),
+];
 
-/// Formulário planilha reutilizado em nova análise e edição inline no detalhe.
+/// Formulário manual de nova análise (lista vertical, uma amostra por sessão).
 class AnaliseFormContent extends ConsumerStatefulWidget {
   final AnaliseSolo? analiseInicial;
   final VoidCallback onSaveSuccess;
   final bool showFab;
   final bool showImportAction;
+  final String? clienteIdFixo;
+  final String? clienteNomeFixo;
 
   const AnaliseFormContent({
     super.key,
@@ -34,6 +44,8 @@ class AnaliseFormContent extends ConsumerStatefulWidget {
     required this.onSaveSuccess,
     this.showFab = true,
     this.showImportAction = false,
+    this.clienteIdFixo,
+    this.clienteNomeFixo,
   });
 
   @override
@@ -41,6 +53,28 @@ class AnaliseFormContent extends ConsumerStatefulWidget {
 }
 
 class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
+  bool get _hierarquiaTravada =>
+      widget.clienteIdFixo?.trim().isNotEmpty == true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final idFixo = widget.clienteIdFixo?.trim();
+      final nomeFixo = widget.clienteNomeFixo?.trim();
+      if ((idFixo != null && idFixo.isNotEmpty) ||
+          (nomeFixo != null && nomeFixo.isNotEmpty)) {
+        ref
+            .read(novaAnaliseControllerProvider(widget.analiseInicial).notifier)
+            .configurarContextoCliente(
+              clienteIdFixo: idFixo,
+              clienteNomeFixo: nomeFixo,
+            );
+      }
+    });
+  }
+
   Future<void> salvar() => _salvar();
 
   Future<void> importarPdf() async {
@@ -60,74 +94,44 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
     final state = ref.watch(ctrlProvider);
     final ctrl = ref.read(ctrlProvider.notifier);
 
-    final derivados = ctrl.todosDerivados;
-    final analisesForTable = state.analises
-        .map((draft) => draft.toFormMap())
-        .toList(growable: false);
+    final derivados = ctrl.derivados;
+    final fieldsForForm = state.analise.toFormMap();
     final palette = context.appPalette;
 
     final content = SingleChildScrollView(
-      padding: EdgeInsets.only(
-        top: 12,
-        bottom: widget.showFab ? 80 : 24,
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        widget.showFab ? 80 : 24,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeaderGlobal(state, ctrl, palette),
-          const SizedBox(height: 12),
+          _buildHeaderGlobal(context, state, ctrl, palette),
+          const SizedBox(height: 16),
           _buildValidationOverview(context, state, ctrl, palette),
-          const SizedBox(height: 12),
-          AnaliseTableWidget(
-            analises: analisesForTable,
+          const SizedBox(height: 24),
+          AnaliseManualFormWidget(
+            fields: fieldsForForm,
             derivados: derivados,
             onCampoChanged: ctrl.atualizarCampo,
-            onGpsClicked: (index) async {
-              final erro = await ctrl.capturarGps(index);
-              if (!context.mounted) return;
-              final snackBottomMargin =
-                  MediaQuery.of(context).viewPadding.bottom + 92;
-              if (erro == null) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('Localização capturada com sucesso'),
-                    behavior: SnackBarBehavior.floating,
-                    backgroundColor: _darkGreen,
-                    margin: EdgeInsets.fromLTRB(
-                      16,
-                      0,
-                      16,
-                      snackBottomMargin,
-                    ),
-                  ),
-                );
-                return;
-              }
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(erro),
-                  behavior: SnackBarBehavior.floating,
-                  backgroundColor: AppColors.error,
-                  margin: EdgeInsets.fromLTRB(16, 0, 16, snackBottomMargin),
-                ),
-              );
-            },
-            onAddAnalise: ctrl.adicionarAnalise,
-            onRemoveAnalise: ctrl.removerAnalise,
             laboratorio: state.laudoLaboratorio,
             validation: state.validation,
-            highlightedCellKey: state.highlightedCellKey,
+            highlightedFieldKey: state.highlightedFieldKey,
+            analiseIdForMap: state.analise.persistedId,
+            lockTalhao: _hierarquiaTravada,
           ),
         ],
       ),
     );
 
     if (!widget.showFab) {
-      return ColoredBox(color: palette.surfaceAlt, child: content);
+      return ColoredBox(color: palette.background, child: content);
     }
 
     return ColoredBox(
-      color: palette.surfaceAlt,
+      color: palette.background,
       child: Stack(
         children: [
           content,
@@ -194,9 +198,7 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
                   ),
                 const SizedBox(width: 8),
                 Text(
-                  state.analises.length == 1
-                      ? 'Salvar Análise'
-                      : 'Salvar ${state.analises.length} Análises',
+                  'Salvar Análise',
                   style: AppTextStyles.label.copyWith(
                     color: onAccent,
                     fontWeight: FontWeight.w600,
@@ -211,77 +213,94 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
   }
 
   Widget _buildHeaderGlobal(
+    BuildContext context,
     NovaAnaliseState state,
     NovaAnaliseController ctrl,
     AppThemePalette palette,
   ) {
+    final detailPalette = AnaliseDetailPalette.of(context);
+    final talhao = state.analise.stringValue('talhao');
+    final cultura = state.analise.stringValue('cultura');
+    final numeroAmostra = state.analise.stringValue('numeroAmostra');
+    final muted = detailPalette.mutedText;
+
     return AppSurface(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
       borderRadius: AppDimens.radiusLg,
       showBorder: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'IDENTIFICAÇÃO DO LAUDO',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
-                    color: palette.textSecondary,
-                  ),
-                ),
-              ),
-              if (state.laudoLaboratorio.trim().isNotEmpty) ...[
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _mint,
-                        borderRadius: BorderRadius.circular(99),
-                        border: Border.all(
-                          color: _brandGreen.withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: Text(
-                        state.laudoLaboratorio,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: _darkGreen,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: _hierarquiaTravada
+                ? null
+                : () => _editarCampoAmostra(
+                      context,
+                      ctrl,
+                      campo: 'talhao',
+                      label: 'Talhão',
+                      valorAtual: talhao,
                     ),
-                  ),
-                ),
-              ],
-            ],
+            child: Text(
+              talhao.isEmpty ? 'Amostra de solo' : talhao,
+              style: AppTextStyles.headline.copyWith(
+                fontSize: 20,
+                color: detailPalette.valueText,
+              ),
+            ),
           ),
-          const SizedBox(height: 12),
-          AppInput(
-            label: 'Produtor',
-            initialValue: state.laudoProdutor,
-            onChanged: ctrl.atualizarLaudoProdutor,
+          const SizedBox(height: AppDimens.xs),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => _editarCampoAmostra(
+              context,
+              ctrl,
+              campo: 'cultura',
+              label: 'Cultura',
+              valorAtual: cultura,
+            ),
+            child: Text(
+              cultura.isEmpty ? 'Cultura' : cultura,
+              style: AppTextStyles.label.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
+          const SizedBox(height: AppDimens.sm),
+          if (_hierarquiaTravada)
+            ClienteTravadoSecao(
+              label: 'Produtor',
+              nome: state.laudoProdutor.trim().isNotEmpty
+                  ? state.laudoProdutor
+                  : (widget.clienteNomeFixo ?? ''),
+            )
+          else
+            AppInput(
+              label: 'Produtor',
+              initialValue: state.laudoProdutor,
+              onChanged: ctrl.atualizarLaudoProdutor,
+            ),
           const SizedBox(height: 10),
           AppInput(
             label: 'Fazenda',
             initialValue: state.laudoFazenda,
             onChanged: ctrl.atualizarLaudoFazenda,
+            readOnly: _hierarquiaTravada,
+          ),
+          const SizedBox(height: 6),
+          AnaliseHeaderInfoLine(
+            label: 'Nº Amostra',
+            value: numeroAmostra,
+            color: muted,
+            onTap: () => _editarCampoAmostra(
+              context,
+              ctrl,
+              campo: 'numeroAmostra',
+              label: 'Nº Amostra',
+              valorAtual: numeroAmostra,
+            ),
           ),
           const SizedBox(height: 10),
           AppDropdown<String>(
@@ -289,15 +308,7 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
             hint: 'Selecione o laboratório',
             value:
                 state.laudoLaboratorio.isEmpty ? null : state.laudoLaboratorio,
-            items: const [
-              AppDropdownItem(value: 'Sellar', label: 'Sellar'),
-              AppDropdownItem(value: 'Exata Brasil', label: 'Exata Brasil'),
-              AppDropdownItem(value: 'IBRA', label: 'IBRA'),
-              AppDropdownItem(
-                value: 'MB Agronegócios',
-                label: 'MB Agronegócios',
-              ),
-            ],
+            items: _laboratoriosManualForm,
             onChanged: (val) => ctrl.atualizarLaudoLaboratorio(val ?? ''),
           ),
           const SizedBox(height: 10),
@@ -313,6 +324,23 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
     );
   }
 
+  Future<void> _editarCampoAmostra(
+    BuildContext context,
+    NovaAnaliseController ctrl, {
+    required String campo,
+    required String label,
+    required String valorAtual,
+  }) async {
+    final novoValor = await showAnaliseFieldEditSheet(
+      context: context,
+      label: label,
+      currentValue: valorAtual,
+      isText: true,
+    );
+    if (novoValor == null) return;
+    ctrl.atualizarCampo(campo, novoValor);
+  }
+
   Widget _buildValidationOverview(
     BuildContext context,
     NovaAnaliseState state,
@@ -320,7 +348,6 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
     AppThemePalette palette,
   ) {
     return AppSurface(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       borderRadius: AppDimens.radiusLg,
       showBorder: true,
@@ -340,7 +367,7 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
                     ? AppColors.error
                     : (state.validation.hasWarnings
                         ? AppColors.warning
-                        : _darkGreen),
+                        : AppColors.success),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -396,6 +423,7 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
   Future<void> _salvar() async {
     final ctrlProvider = novaAnaliseControllerProvider(widget.analiseInicial);
     final ctrl = ref.read(ctrlProvider.notifier);
+    final formState = ref.read(ctrlProvider);
     final snackBottomMargin = MediaQuery.of(context).viewPadding.bottom + 92;
 
     final erroValidacao = ctrl.validarParaSalvar();
@@ -418,6 +446,7 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
       context,
       ref,
       analises: rascunhos,
+      clienteIdFixo: widget.clienteIdFixo ?? formState.clienteIdFixo,
     );
     if (vinculadas == null || !mounted) return;
 
@@ -431,7 +460,7 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
         SnackBar(
           content: const Text('Análise salva com sucesso'),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: _darkGreen,
+          backgroundColor: AppColors.success,
           margin: EdgeInsets.fromLTRB(16, 0, 16, snackBottomMargin),
         ),
       );
@@ -532,6 +561,7 @@ class AnaliseFormContentState extends ConsumerState<AnaliseFormContent> {
       context,
       ref,
       analises: analises,
+      clienteIdFixo: widget.clienteIdFixo,
     );
     if (vinculadas == null || !mounted) return;
 

@@ -185,7 +185,7 @@ Map<String, dynamic> corretivosBase() {
       'ncMg': 0.8,
       'ncK': 0.15,
     },
-    'metodoIncorporacao': 'Grade pesada',
+    'metodoIncorporacao': 'Grade',
     'mesAplicacao': 'Fevereiro',
     'usarGesso': false,
   };

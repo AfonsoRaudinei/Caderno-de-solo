@@ -12,11 +12,30 @@ import 'package:soloforte/features/analise/presentation/widgets/importacao_confi
 class ImportarAnalisePdfFlow {
   ImportarAnalisePdfFlow._();
 
+  @visibleForTesting
+  static Future<void> Function(
+    BuildContext context,
+    WidgetRef ref, {
+    bool popOnSuccess,
+    String? clienteIdFixo,
+  })? executarOverride;
+
   static Future<void> executar(
     BuildContext context,
     WidgetRef ref, {
     bool popOnSuccess = false,
+    String? clienteIdFixo,
   }) async {
+    final override = executarOverride;
+    if (override != null) {
+      return override(
+        context,
+        ref,
+        popOnSuccess: popOnSuccess,
+        clienteIdFixo: clienteIdFixo,
+      );
+    }
+
     try {
       final analises = await PdfImportService().importarDePdf();
       if (analises == null) return;
@@ -27,6 +46,7 @@ class ImportarAnalisePdfFlow {
         ref,
         analises,
         popOnSuccess: popOnSuccess,
+        clienteIdFixo: clienteIdFixo,
       );
     } on LabConfiancaBaixaException catch (e) {
       if (!context.mounted) return;
@@ -58,6 +78,7 @@ class ImportarAnalisePdfFlow {
         ref,
         analises,
         popOnSuccess: popOnSuccess,
+        clienteIdFixo: clienteIdFixo,
       );
     } on LabNaoReconhecidoException {
       if (!context.mounted) return;
@@ -103,12 +124,14 @@ class ImportarAnalisePdfFlow {
     WidgetRef ref,
     List<AnaliseSolo> analises, {
     required bool popOnSuccess,
+    String? clienteIdFixo,
   }) async {
     final analisesVinculadas =
         await VincularHierarquiaSalvarFlow.solicitarEVincular(
       context,
       ref,
       analises: analises,
+      clienteIdFixo: clienteIdFixo,
     );
     if (analisesVinculadas == null || !context.mounted) return;
 

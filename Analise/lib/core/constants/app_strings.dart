@@ -3,7 +3,7 @@ class AppStrings {
   AppStrings._();
 
   // App
-  static const String appName = 'Analise';
+  static const String appName = 'Caderno de Solo';
   static const String appTagline = 'Simples. Poderoso. Teu.';
   static const String appSubtitle = 'Gestão Agrícola Inteligente';
 

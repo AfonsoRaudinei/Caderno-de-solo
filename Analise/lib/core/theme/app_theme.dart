@@ -25,6 +25,8 @@ class AppTheme {
         onSurface: onSurface,
         error: AppColors.error,
         onError: AppColors.blackTextPrimary,
+        tertiary: AppColors.vibrant,
+        onTertiary: AppColors.blackTextPrimary,
       ),
       scaffoldBackgroundColor: AppColors.blackBackground,
       appBarTheme: light.appBarTheme.copyWith(
@@ -55,7 +57,7 @@ class AppTheme {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: accent, size: 24);
           }
-          return IconThemeData(color: secondaryText, size: 24);
+          return const IconThemeData(color: secondaryText, size: 24);
         }),
       ),
       tabBarTheme: light.tabBarTheme.copyWith(
@@ -172,6 +174,8 @@ class AppTheme {
         onSurface: AppColors.textPrimary,
         error: AppColors.error,
         onError: Colors.white,
+        tertiary: AppColors.vibrant,
+        onTertiary: Colors.white,
       ),
       scaffoldBackgroundColor: AppColors.bgSecondary,
       fontFamily: '.SF Pro Text',
@@ -323,7 +327,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppDimens.radiusLg),
           side: const BorderSide(color: AppColors.borderSoft),
         ),
       ),
@@ -407,6 +411,24 @@ class AppTheme {
       ),
     );
   }
+}
+
+/// Tempo único de toque: botão, card e troca de estado.
+class AppMotion {
+  AppMotion._();
+
+  static const Duration press = Duration(milliseconds: 200);
+}
+
+/// Sombra única dos cards.
+List<BoxShadow> appCardShadow(Color color) {
+  return [
+    BoxShadow(
+      color: color,
+      blurRadius: 18,
+      offset: const Offset(0, 6),
+    ),
+  ];
 }
 
 /// Extensão de espaçamento — tokens de design

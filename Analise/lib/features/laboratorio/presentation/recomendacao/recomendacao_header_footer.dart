@@ -2,10 +2,85 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:soloforte/core/config/app_config.dart';
 import 'package:soloforte/core/constants/app_routes.dart';
+import 'package:soloforte/core/theme/app_text_styles.dart';
 import 'package:soloforte/core/theme/app_theme_palette.dart';
 import 'package:soloforte/core/utils/image_source_resolver.dart';
+import 'package:soloforte/core/widgets/app_card.dart';
+import 'package:soloforte/domain/models/calibracao_profile.dart';
 import 'package:soloforte/features/config/application/providers/perfil_assets_provider.dart';
+
+/// Nome da fazenda que a recomendação está usando.
+String rotuloFazenda({required String calibracao, String analise = ''}) {
+  final daCalibracao = calibracao.trim();
+  if (daCalibracao.isNotEmpty) return daCalibracao;
+  final daAnalise = analise.trim();
+  if (daAnalise.isNotEmpty) return daAnalise;
+  return 'Fazenda não informada';
+}
+
+/// Critério ativo: o perfil escolhido e o método que calcula a dose.
+String rotuloCriterio({required String nome, required String metodo}) {
+  final perfil = nome.trim();
+  final calculo = metodo.trim();
+  if (perfil.isNotEmpty && calculo.isNotEmpty && perfil != calculo) {
+    return '$perfil · $calculo';
+  }
+  if (perfil.isNotEmpty) return perfil;
+  if (calculo.isNotEmpty) return calculo;
+  return 'Critério não informado';
+}
+
+String metodoCalagemDoPerfil(CalibracaoProfile perfil) {
+  final raw = perfil.parametrosCards['corretivos'];
+  if (raw is Map) return (raw['metodoCalagem'] ?? '').toString();
+  return '';
+}
+
+class RecomendacaoRosto extends StatelessWidget {
+  const RecomendacaoRosto({
+    super.key,
+    required this.fazenda,
+    required this.criterio,
+  });
+
+  final String fazenda;
+  final String criterio;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.appPalette;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Fazenda',
+            style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            fazenda,
+            key: const Key('recomendacao_rosto_fazenda'),
+            style: AppTextStyles.value.copyWith(color: palette.textPrimary),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Critério',
+            style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            criterio,
+            key: const Key('recomendacao_rosto_criterio'),
+            style: AppTextStyles.body.copyWith(color: palette.textPrimary),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class RecomendacaoHeader extends ConsumerWidget {
   const RecomendacaoHeader({super.key});
@@ -58,9 +133,8 @@ class RecomendacaoHeader extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'SoloForte · ESALQ/USP',
-                  style: TextStyle(
-                    fontSize: 11,
+                  AppConfig.appName,
+                  style: AppTextStyles.caption.copyWith(
                     color: palette.textSecondary,
                   ),
                 ),

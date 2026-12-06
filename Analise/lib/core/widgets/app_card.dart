@@ -29,7 +29,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.appPalette;
-    final radius = borderRadius ?? AppDimens.radiusMd;
+    final radius = borderRadius ?? AppDimens.radiusLg;
 
     final container = Container(
       margin: margin,
@@ -39,15 +39,7 @@ class AppCard extends StatelessWidget {
         border: borderColor != null
             ? Border.all(color: borderColor!, width: 1)
             : Border.all(color: palette.border, width: 0.5),
-        boxShadow: showShadow
-            ? [
-                BoxShadow(
-                  color: palette.shadow,
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : null,
+        boxShadow: showShadow ? appCardShadow(palette.shadow) : null,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),

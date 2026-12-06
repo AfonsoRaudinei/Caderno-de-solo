@@ -59,14 +59,16 @@ void main() {
     notifier.atualizarLaudoSafra('2025/2026');
   }
 
-  void preencherAmostraMinima(NovaAnaliseController notifier, int index,
-      {required String talhao}) {
-    notifier.atualizarCampo(index, 'talhao', talhao);
-    notifier.atualizarCampo(index, 'profundidade', '0-20');
-    notifier.atualizarCampo(index, 'phCaCl2', '5.4');
-    notifier.atualizarCampo(index, 'k', '0.31');
-    notifier.atualizarCampo(index, 'ca', '3.1');
-    notifier.atualizarCampo(index, 'mg', '1.2');
+  void preencherAmostraMinima(
+    NovaAnaliseController notifier, {
+    required String talhao,
+  }) {
+    notifier.atualizarCampo('talhao', talhao);
+    notifier.atualizarCampo('profundidade', '0-20');
+    notifier.atualizarCampo('phCaCl2', '5.4');
+    notifier.atualizarCampo('k', '0.31');
+    notifier.atualizarCampo('ca', '3.1');
+    notifier.atualizarCampo('mg', '1.2');
   }
 
   AnaliseSolo analiseImportada(String id, String numeroAmostra) {
@@ -104,7 +106,7 @@ void main() {
 
       final provider = novaAnaliseControllerProvider(null);
       final notifier = container.read(provider.notifier);
-      notifier.atualizarCampo(0, 'talhao', 'T-01');
+      notifier.atualizarCampo('talhao', 'T-01');
 
       final ok = await notifier.salvar();
       final state = container.read(provider);
@@ -122,8 +124,7 @@ void main() {
           ]));
     });
 
-    test(
-        'permite salvar com aviso quando uma amostra não tem talhão nem número',
+    test('permite salvar com aviso quando amostra não tem talhão nem número',
         () async {
       final fake = _FakeAnalisePersistenceGateway();
       final container = ProviderContainer(
@@ -136,8 +137,11 @@ void main() {
       final provider = novaAnaliseControllerProvider(null);
       final notifier = container.read(provider.notifier);
       preencherCabecalhoObrigatorio(notifier);
-      preencherAmostraMinima(notifier, 0, talhao: 'T-01');
-      notifier.adicionarAnalise();
+      notifier.atualizarCampo('profundidade', '0-20');
+      notifier.atualizarCampo('phCaCl2', '5.4');
+      notifier.atualizarCampo('k', '0.31');
+      notifier.atualizarCampo('ca', '3.1');
+      notifier.atualizarCampo('mg', '1.2');
 
       final ok = await notifier.salvar();
       final state = container.read(provider);
@@ -170,7 +174,7 @@ void main() {
       final notifier =
           container.read(novaAnaliseControllerProvider(null).notifier);
       preencherCabecalhoObrigatorio(notifier);
-      preencherAmostraMinima(notifier, 0, talhao: 'T-01');
+      preencherAmostraMinima(notifier, talhao: 'T-01');
 
       final ok = await notifier.salvar();
 
@@ -271,12 +275,12 @@ void main() {
       final notifier =
           container.read(novaAnaliseControllerProvider(existente).notifier);
       preencherCabecalhoObrigatorio(notifier);
-      notifier.atualizarCampo(0, 'talhao', 'Talhao Editado');
-      notifier.atualizarCampo(0, 'profundidade', '0-20');
-      notifier.atualizarCampo(0, 'phCaCl2', '5.3');
-      notifier.atualizarCampo(0, 'k', '0.32');
-      notifier.atualizarCampo(0, 'ca', '2.9');
-      notifier.atualizarCampo(0, 'mg', '1.1');
+      notifier.atualizarCampo('talhao', 'Talhao Editado');
+      notifier.atualizarCampo('profundidade', '0-20');
+      notifier.atualizarCampo('phCaCl2', '5.3');
+      notifier.atualizarCampo('k', '0.32');
+      notifier.atualizarCampo('ca', '2.9');
+      notifier.atualizarCampo('mg', '1.1');
 
       final ok = await notifier.salvar();
 
@@ -306,9 +310,7 @@ void main() {
       final notifier = container.read(provider.notifier);
 
       preencherCabecalhoObrigatorio(notifier);
-      preencherAmostraMinima(notifier, 0, talhao: 'T-01');
-      notifier.adicionarAnalise();
-      preencherAmostraMinima(notifier, 1, talhao: 'T-02');
+      preencherAmostraMinima(notifier, talhao: 'T-01');
 
       final ok = await notifier.salvar();
       final state = container.read(provider);
@@ -342,12 +344,12 @@ void main() {
       notifier.atualizarLaudoLaboratorio('Exata Brasil');
       notifier.atualizarLaudoSafra('2025/2026');
 
-      notifier.atualizarCampo(0, 'talhao', 'T-01');
-      notifier.atualizarCampo(0, 'profundidade', '0-20 cm');
-      notifier.atualizarCampo(0, 'phCaCl2', '5,4');
-      notifier.atualizarCampo(0, 'k', '391'); // mg/dm3 -> cmolc/dm3
-      notifier.atualizarCampo(0, 'ca', '3,2');
-      notifier.atualizarCampo(0, 'mg', '1,5');
+      notifier.atualizarCampo('talhao', 'T-01');
+      notifier.atualizarCampo('profundidade', '0-20 cm');
+      notifier.atualizarCampo('phCaCl2', '5,4');
+      notifier.atualizarCampo('k', '391'); // mg/dm3 -> cmolc/dm3
+      notifier.atualizarCampo('ca', '3,2');
+      notifier.atualizarCampo('mg', '1,5');
 
       final ok = await notifier.salvar();
 
@@ -386,7 +388,7 @@ void main() {
       final notifier =
           container.read(novaAnaliseControllerProvider(null).notifier);
       preencherCabecalhoObrigatorio(notifier);
-      preencherAmostraMinima(notifier, 0, talhao: 'T-01');
+      preencherAmostraMinima(notifier, talhao: 'T-01');
 
       final ok = await notifier.salvar();
 

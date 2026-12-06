@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:soloforte/core/theme/app_colors.dart';
 import 'package:soloforte/core/theme/app_text_styles.dart';
 import 'package:soloforte/core/theme/app_theme.dart';
+import 'package:soloforte/core/theme/app_theme_palette.dart';
 import 'package:soloforte/core/widgets/app_visual_components.dart';
 import 'package:soloforte/domain/models/recomendacao_model.dart';
 import 'package:soloforte/features/historico/presentation/historico_provider.dart';
@@ -21,8 +22,10 @@ class HistoricoDetalheScreen extends ConsumerWidget {
     final data = recomendacao.createdAt ?? DateTime.now();
     final dataFmt = DateFormat('dd/MM/yyyy HH:mm').format(data);
 
+    final palette = context.appPalette;
+
     return Scaffold(
-      backgroundColor: AppColors.bgSecondary,
+      backgroundColor: palette.background,
       appBar: AppBar(
         title: const Text(titulo),
         actions: [
@@ -32,7 +35,7 @@ class HistoricoDetalheScreen extends ConsumerWidget {
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            color: const Color(0xFFFF3B30),
+            color: AppColors.error,
             onPressed: () => _confirmarExclusao(context, ref),
           ),
         ],

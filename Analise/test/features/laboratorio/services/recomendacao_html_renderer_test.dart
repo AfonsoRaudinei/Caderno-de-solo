@@ -123,7 +123,7 @@ void main() {
       final html = await renderer.render(ctx);
 
       expect(html, startsWith('<!DOCTYPE html>'));
-      expect(html, contains('<title>Recomendacao · SoloForte</title>'));
+      expect(html, contains('<title>Recomendação · Caderno de Solo</title>'));
       expect(html, contains('Qualidade do Solo'));
       expect(html, contains('<svg class="radar"'));
       expect(html, contains('pH do solo'));
@@ -133,7 +133,7 @@ void main() {
       expect(html, contains('Produtor'));
       expect(html, contains('Fazenda'));
       expect(html, contains('Solum'));
-      expect(html, contains('SoloForte · Caderno de Solo'));
+      expect(html, contains('Caderno de Solo'));
       expect(html, isNot(contains('{{BODY}}')));
       expect(html, isNot(contains('undefined')));
       expect(html, isNot(contains('null')));

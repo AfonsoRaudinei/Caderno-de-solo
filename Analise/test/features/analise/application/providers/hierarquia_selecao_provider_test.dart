@@ -121,6 +121,41 @@ void main() {
       expect(ok, isFalse);
       expect(notifier.state.erro, 'Informe o nome do cliente.');
     });
+
+    test('clienteIdFixo seleciona cliente mesmo com produtor incompatível',
+        () async {
+      final notifier =
+          buildNotifier(_FakeClienteRepository(clientes: clientes));
+
+      await notifier.inicializar(
+        const HierarquiaSelecaoSugestao(
+          produtor: 'Outro Produtor',
+          fazenda: 'Fazenda Boa Vista',
+          talhao: 'Talhão 01',
+        ),
+        clienteIdFixo: 'cliente-1',
+      );
+
+      expect(notifier.state.clienteId, 'cliente-1');
+      expect(notifier.state.clienteTravado, isTrue);
+      expect(notifier.state.fazendaId, 'fazenda-1');
+      expect(notifier.state.talhaoId, 'talhao-1');
+    });
+
+    test('clienteIdFixo impede trocar cliente manualmente', () async {
+      final notifier =
+          buildNotifier(_FakeClienteRepository(clientes: clientes));
+
+      await notifier.inicializar(
+        const HierarquiaSelecaoSugestao(),
+        clienteIdFixo: 'cliente-1',
+      );
+
+      notifier.selecionarCliente('outro-id');
+
+      expect(notifier.state.clienteId, 'cliente-1');
+      expect(notifier.state.clienteTravado, isTrue);
+    });
   });
 }
 

@@ -119,14 +119,15 @@ class RecommendationInputNormalizer {
       unidade: analise.alUnidadeOriginal,
       avisos: avisos,
     );
-    final na = _optionalCation(
+    _optionalCation(
       nome: 'Na',
       valor: analise.na,
       unidade: null,
       avisos: avisos,
     );
 
-    final sbCalculada = ca + mg + k + na;
+    // SB = Ca + Mg + K. Na é acompanhado para aviso, mas não entra na soma.
+    final sbCalculada = ca + mg + k;
     derived.add('SB');
 
     var hAl = _optionalCation(

@@ -78,7 +78,7 @@ CalibracaoProfile calibracaoPadrao({required String id}) {
         },
 
         // Incorporação
-        'metodoIncorporacao': 'Grade pesada',
+        'metodoIncorporacao': 'Grade',
         'diametroGradePol': 32.0,
         'folgaMancal': 15.0,
         'profundidadeManual': 20.0,

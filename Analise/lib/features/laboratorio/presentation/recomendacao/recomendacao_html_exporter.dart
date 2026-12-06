@@ -35,7 +35,7 @@ class RecomendacaoHtmlExporter {
           name: 'recomendacao_$stamp.html',
         ),
       ],
-      subject: 'Recomendacao SoloForte',
+      subject: 'Recomendação · Caderno de Solo',
       text: 'Relatorio de recomendacao agronomica gerado pelo Caderno de Solo.',
       sharePositionOrigin: sharePositionOrigin,
     );

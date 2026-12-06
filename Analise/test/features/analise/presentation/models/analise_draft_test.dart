@@ -70,5 +70,32 @@ void main() {
 
       expect(entity.cultura, Cultura.soja);
     });
+    test('persiste campos derivados calculados ao converter para entidade', () {
+      const draft = AnaliseDraft(
+        fields: {
+          'ca': '4',
+          'mg': '1',
+          'k': '0.3',
+          'na': '0',
+          'al': '0.2',
+          'hMaisAl': '2',
+          'cultura': 'Soja',
+        },
+      );
+
+      final entity = draft.toEntity(
+        uuid: const Uuid(),
+        laudoProdutor: 'P',
+        laudoFazenda: 'F',
+        laudoLaboratorio: 'Sellar',
+        laudoSafra: '2025/2026',
+      );
+
+      expect(entity.sb, closeTo(5.3, 0.0001));
+      expect(entity.ctc, closeTo(7.3, 0.0001));
+      expect(entity.ctcEfetiva, closeTo(5.5, 0.0001));
+      expect(entity.vPercent, closeTo(72.6027, 0.01));
+      expect(entity.mPercent, closeTo(3.6363, 0.01));
+    });
   });
 }

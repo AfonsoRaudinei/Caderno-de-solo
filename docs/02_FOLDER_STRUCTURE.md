@@ -50,7 +50,7 @@
   - `auth/`: login, cadastro e recuperar senha com Riverpod controllers.  
   - `analise/`: `AnaliseListScreen`, `NovaAnaliseScreen`, `AnaliseDetailScreen`, widgets de cards/filtros.  
   - `lab/`: `LabPage` (TabBar), `calibracao/` (perfil + cards de nutrientes), `recomendacao/` (mock + provider).  
-  - `historico/`: lista com swipe-to-delete, mock data.  
+  - `historico/`: lista de recomendações salvas; exclusão no detalhe (AppBar), não swipe na lista.  
   - `config/`: tela principal com seções de perfil, dados (Base de Dados, Feedback) e sistema.
   - `culturas/` (geralmente sob `features`): UI de seleção de autores, cultivares e tecnologias, com provider e widgets customizados.
 

@@ -11,6 +11,7 @@ import 'package:soloforte/core/widgets/app_dropdown.dart';
 import 'package:soloforte/core/widgets/app_input.dart';
 import 'package:soloforte/core/widgets/app_visual_components.dart';
 import 'package:soloforte/features/analise/application/providers/hierarquia_selecao_provider.dart';
+import 'package:soloforte/features/analise/presentation/widgets/cliente_travado_secao.dart';
 import 'package:soloforte/features/analise/domain/value_objects/hierarquia_selecao_result.dart';
 import 'package:soloforte/features/analise/domain/value_objects/hierarquia_selecao_sugestao.dart';
 
@@ -19,6 +20,7 @@ Future<HierarquiaSelecaoResult?> showHierarquiaSelecaoSheet(
   BuildContext context,
   WidgetRef ref, {
   required HierarquiaSelecaoSugestao sugestao,
+  String? clienteIdFixo,
 }) {
   return showModalBottomSheet<HierarquiaSelecaoResult>(
     context: context,
@@ -27,6 +29,7 @@ Future<HierarquiaSelecaoResult?> showHierarquiaSelecaoSheet(
     builder: (sheetContext) {
       return _HierarquiaSelecaoSheetBody(
         sugestao: sugestao,
+        clienteIdFixo: clienteIdFixo,
         onConfirm: (result) => Navigator.of(sheetContext).pop(result),
       );
     },
@@ -37,9 +40,11 @@ class _HierarquiaSelecaoSheetBody extends ConsumerStatefulWidget {
   const _HierarquiaSelecaoSheetBody({
     required this.sugestao,
     required this.onConfirm,
+    this.clienteIdFixo,
   });
 
   final HierarquiaSelecaoSugestao sugestao;
+  final String? clienteIdFixo;
   final ValueChanged<HierarquiaSelecaoResult> onConfirm;
 
   @override
@@ -55,7 +60,10 @@ class _HierarquiaSelecaoSheetBodyState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(hierarquiaSelecaoProvider.notifier).inicializar(widget.sugestao);
+      ref.read(hierarquiaSelecaoProvider.notifier).inicializar(
+            widget.sugestao,
+            clienteIdFixo: widget.clienteIdFixo,
+          );
     });
   }
 
@@ -139,29 +147,38 @@ class _HierarquiaSelecaoSheetBodyState
                           }),
                         ] else ...[
                           const SizedBox(height: AppDimens.lg),
-                          _DropdownSecao(
-                            label: 'Cliente',
-                            hint: 'Selecione o cliente',
-                            value: state.clienteId,
-                            items: state.clientes
-                                .map(
-                                  (c) => AppDropdownItem(
-                                    value: c.id,
-                                    label: c.nome.trim().isEmpty
-                                        ? 'Cliente sem nome'
-                                        : c.nome,
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: notifier.selecionarCliente,
-                            onNovo: () {
-                              _novoNomeController.text =
-                                  widget.sugestao.produtor.trim();
-                              notifier.abrirModo(
-                                HierarquiaSelecaoModo.criarCliente,
-                              );
-                            },
-                          ),
+                          if (state.clienteTravado) ...[
+                            ClienteTravadoSecao(
+                              nome:
+                                  state.clienteAtual?.nome.trim().isNotEmpty ==
+                                          true
+                                      ? state.clienteAtual!.nome.trim()
+                                      : 'Cliente sem nome',
+                            ),
+                          ] else
+                            _DropdownSecao(
+                              label: 'Cliente',
+                              hint: 'Selecione o cliente',
+                              value: state.clienteId,
+                              items: state.clientes
+                                  .map(
+                                    (c) => AppDropdownItem(
+                                      value: c.id,
+                                      label: c.nome.trim().isEmpty
+                                          ? 'Cliente sem nome'
+                                          : c.nome,
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: notifier.selecionarCliente,
+                              onNovo: () {
+                                _novoNomeController.text =
+                                    widget.sugestao.produtor.trim();
+                                notifier.abrirModo(
+                                  HierarquiaSelecaoModo.criarCliente,
+                                );
+                              },
+                            ),
                           const SizedBox(height: AppDimens.md),
                           _DropdownSecao(
                             label: 'Propriedade',

@@ -34,6 +34,8 @@ class _ClienteDetailScreenState extends ConsumerState<ClienteDetailScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   final Set<String> _expandedFazendas = <String>{};
+  bool _syncingTabFromRoute = false;
+  int? _pendingRouteTabIndex;
 
   @override
   void initState() {
@@ -43,6 +45,7 @@ class _ClienteDetailScreenState extends ConsumerState<ClienteDetailScreen>
       vsync: this,
       initialIndex: widget.initialTab.tabIndex,
     );
+    _tabController.addListener(_syncRouteWithTabIndex);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
           .read(clienteProvider.notifier)
@@ -52,6 +55,7 @@ class _ClienteDetailScreenState extends ConsumerState<ClienteDetailScreen>
 
   @override
   void dispose() {
+    _tabController.removeListener(_syncRouteWithTabIndex);
     _tabController.dispose();
     super.dispose();
   }
@@ -59,10 +63,34 @@ class _ClienteDetailScreenState extends ConsumerState<ClienteDetailScreen>
   @override
   void didUpdateWidget(covariant ClienteDetailScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialTab != widget.initialTab &&
-        _tabController.index != widget.initialTab.tabIndex) {
-      _tabController.animateTo(widget.initialTab.tabIndex);
+    if (oldWidget.initialTab == widget.initialTab ||
+        _tabController.index == widget.initialTab.tabIndex) {
+      return;
     }
+
+    // Aba já mudou em relação à rota anterior: toque humano vence o deep link.
+    if (_tabController.index != oldWidget.initialTab.tabIndex) {
+      _syncRouteWithTabIndex();
+      return;
+    }
+
+    _pendingRouteTabIndex = widget.initialTab.tabIndex;
+    _syncingTabFromRoute = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final pendingIndex = _pendingRouteTabIndex;
+      _pendingRouteTabIndex = null;
+
+      if (pendingIndex == null) {
+        _syncingTabFromRoute = false;
+        return;
+      }
+
+      if (_tabController.index != pendingIndex) {
+        _tabController.index = pendingIndex;
+      }
+      _syncingTabFromRoute = false;
+    });
   }
 
   String _displayName(String nome) {
@@ -90,31 +118,34 @@ class _ClienteDetailScreenState extends ConsumerState<ClienteDetailScreen>
         ),
         bottom: cliente == null
             ? null
-            : TabBar(
-                controller: _tabController,
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                onTap: (index) => _navegarParaTab(
-                  ClienteDetailTab.values[index],
-                ),
-                tabs: [
-                  const Tab(text: 'Resumo'),
-                  const Tab(text: 'Propriedades'),
-                  const Tab(text: 'Talhões'),
-                  Tab(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('Análises'),
-                        if (pendentesCount > 0) ...[
-                          const SizedBox(width: 8),
-                          _PendingTabBadge(count: pendentesCount),
-                        ],
-                      ],
-                    ),
+            : PreferredSize(
+                preferredSize:
+                    const TabBar(tabs: [Tab(text: '')]).preferredSize,
+                child: ClipRect(
+                  child: TabBar(
+                    controller: _tabController,
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    tabs: [
+                      const Tab(text: 'Resumo'),
+                      const Tab(text: 'Propriedades'),
+                      const Tab(text: 'Talhões'),
+                      Tab(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Análises'),
+                            if (pendentesCount > 0) ...[
+                              const SizedBox(width: 8),
+                              _PendingTabBadge(count: pendentesCount),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const Tab(text: 'Recomendações'),
+                    ],
                   ),
-                  const Tab(text: 'Recomendações'),
-                ],
+                ),
               ),
       ),
       body: Builder(
@@ -131,8 +162,10 @@ class _ClienteDetailScreenState extends ConsumerState<ClienteDetailScreen>
 
           return TabBarView(
             controller: _tabController,
+            clipBehavior: Clip.hardEdge,
             children: [
               ClienteDetailResumoTab(
+                key: ValueKey('cliente-tab-resumo-${cliente.id}'),
                 cliente: cliente,
                 totalAnalises: analises.length,
                 totalRecomendacoes: recomendacoesCount,
@@ -157,6 +190,7 @@ class _ClienteDetailScreenState extends ConsumerState<ClienteDetailScreen>
                 },
               ),
               ClienteDetailPropriedadesTab(
+                key: ValueKey('cliente-tab-propriedades-${cliente.id}'),
                 cliente: cliente,
                 expandedFazendas: _expandedFazendas,
                 onToggleFazenda: (fazendaId) {
@@ -184,11 +218,19 @@ class _ClienteDetailScreenState extends ConsumerState<ClienteDetailScreen>
                 }),
               ),
               ClienteDetailTalhoesTab(
+                key: ValueKey('cliente-tab-talhoes-${cliente.id}'),
                 cliente: cliente,
                 onTapTalhao: _abrirTalhaoEdicao,
               ),
-              ClienteDetailAnalisesTab(clienteId: widget.clienteId),
-              ClienteDetailRecomendacoesTab(clienteId: widget.clienteId),
+              ClienteDetailAnalisesTab(
+                key: ValueKey('cliente-tab-analises-${cliente.id}'),
+                clienteId: widget.clienteId,
+                clienteNome: cliente.nome,
+              ),
+              ClienteDetailRecomendacoesTab(
+                key: ValueKey('cliente-tab-recomendacoes-${cliente.id}'),
+                clienteId: widget.clienteId,
+              ),
             ],
           );
         },
@@ -207,14 +249,33 @@ class _ClienteDetailScreenState extends ConsumerState<ClienteDetailScreen>
     }
   }
 
-  void _navegarParaTab(ClienteDetailTab tab) {
-    final path = AppRoutes.clienteDetalheComAbaPath(
-      widget.clienteId,
-      tab: tab.name,
-    );
+  void _syncRouteWithTabIndex() {
+    if (!mounted || _syncingTabFromRoute || _tabController.indexIsChanging) {
+      return;
+    }
+
+    final tab = ClienteDetailTab.values[_tabController.index];
+    final targetPath = _tabRoutePath(tab);
     final currentLocation = GoRouterState.of(context).uri.toString();
-    if (currentLocation == path) return;
-    context.go(path);
+    if (_tabLocationMatches(currentLocation, tab)) return;
+    context.go(targetPath);
+  }
+
+  bool _tabLocationMatches(String location, ClienteDetailTab tab) {
+    if (location == _tabRoutePath(tab)) return true;
+    if (tab == ClienteDetailTab.analises &&
+        location == AppRoutes.clienteAnalisesPath(widget.clienteId)) {
+      return true;
+    }
+    return false;
+  }
+
+  String _tabRoutePath(ClienteDetailTab tab) {
+    if (tab == ClienteDetailTab.resumo) {
+      return AppRoutes.clienteDetalhePath(widget.clienteId);
+    }
+    return '${AppRoutes.clienteDetalhePath(widget.clienteId)}?'
+        '${AppRoutes.clienteTabQuery}=${tab.name}';
   }
 
   Future<void> _abrirNovoTalhao(String fazendaId) async {

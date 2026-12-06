@@ -4,6 +4,7 @@ import 'package:soloforte/core/theme/app_theme_palette.dart';
 import 'package:soloforte/core/theme/app_text_styles.dart';
 import 'package:soloforte/core/widgets/app_card.dart';
 import 'package:soloforte/domain/usecases/recomendacao_engine.dart';
+import 'package:soloforte/features/laboratorio/presentation/recomendacao/recomendacao_header_footer.dart';
 
 class RecomendacaoIdentificacaoSection extends StatelessWidget {
   const RecomendacaoIdentificacaoSection({super.key, required this.resultado});
@@ -13,13 +14,27 @@ class RecomendacaoIdentificacaoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final analise = resultado.analise;
+    final calibracao = resultado.calibracao;
     return AppCardSection(
       title: 'Identificação',
       child: Column(
         children: [
           _buildInfoRow('Identificação', analise.id),
           _buildInfoRow('Nome do produtor', analise.nome),
-          _buildInfoRow('Fazenda', analise.fazenda),
+          _buildInfoRow(
+            'Fazenda',
+            rotuloFazenda(
+              calibracao: calibracao.fazenda,
+              analise: analise.fazenda,
+            ),
+          ),
+          _buildInfoRow(
+            'Critério',
+            rotuloCriterio(
+              nome: calibracao.nome,
+              metodo: resultado.metodoCalagem,
+            ),
+          ),
           _buildInfoRow('Cidade', analise.localizacao),
         ],
       ),

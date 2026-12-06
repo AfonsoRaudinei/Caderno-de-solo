@@ -109,7 +109,7 @@ class PotassioCard extends StatefulWidget {
 }
 
 class _PotassioCardState extends State<PotassioCard> {
-  static const Duration _animDuration = Duration(milliseconds: 250);
+  static const Duration _animDuration = AppMotion.press;
 
   final GlobalKey _cardKey = GlobalKey();
   ReferenciaK _ref = ReferenciaK.iacBol100;
@@ -1435,37 +1435,45 @@ class _PotassioCardState extends State<PotassioCard> {
     required List<T> items,
     required String Function(T) labelOf,
     required ValueChanged<T?> onChanged,
-  }) =>
-      Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: AppColors.bgPrimary,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.border, width: 1),
-        ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<T>(
-            value: value,
-            isExpanded: true,
-            icon: const Icon(
-              Icons.keyboard_arrow_down,
-              color: AppColors.textSecond,
-              size: 20,
-            ),
-            style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
-            onChanged: onChanged,
-            items: items
-                .map(
-                  (e) => DropdownMenuItem<T>(
-                    value: e,
-                    child: Text(labelOf(e)),
-                  ),
-                )
-                .toList(),
+  }) {
+    final palette = context.appPalette;
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: palette.inputFill,
+        borderRadius: BorderRadius.circular(AppDimens.radiusSm),
+        border: Border.all(color: palette.border),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          value: value,
+          isExpanded: true,
+          dropdownColor: palette.cardStrong,
+          icon: Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: palette.textSecondary,
+            size: 20,
           ),
+          style: AppTextStyles.body.copyWith(color: palette.textPrimary),
+          onChanged: onChanged,
+          items: items
+              .map(
+                (e) => DropdownMenuItem<T>(
+                  value: e,
+                  child: Text(
+                    labelOf(e),
+                    style: AppTextStyles.body.copyWith(
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
         ),
-      );
+      ),
+    );
+  }
 
   Widget _numField(
     TextEditingController ctrl, {

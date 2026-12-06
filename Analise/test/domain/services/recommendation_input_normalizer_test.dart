@@ -37,6 +37,22 @@ void main() {
     expect(input.camposDerivados, containsAll(<String>['SB', 'CTC', 'V%']));
   });
 
+  test('SB = Ca + Mg + K e ignora Na', () {
+    final input = normalizer.normalize(
+      analise: _analise(
+        k: _v(0.17),
+        ca: _v(2.94),
+        mg: _v(1.21),
+        hAl: _v(1.73),
+        na: _v(3.07),
+      ),
+    );
+
+    expect(input.entity.sb, closeTo(4.32, 0.005));
+    expect(input.entity.ctc, closeTo(6.05, 0.005));
+    expect(input.entity.vPercent, closeTo(71.40, 0.005));
+  });
+
   test('deriva H+Al a partir de CTC quando H+Al nao foi analisado', () {
     final input = normalizer.normalize(
       analise: _analise(
@@ -76,6 +92,7 @@ AnaliseCompleta _analise({
   String? mgUnidadeOriginal,
   ValorNutriente? hAl,
   String? hAlUnidadeOriginal,
+  ValorNutriente? na,
   ValorNutriente? materiaOrganica,
   String? moUnidadeOriginal,
   ValorNutriente? argila,
@@ -105,7 +122,7 @@ AnaliseCompleta _analise({
     mg: mg ?? _v(1.2),
     al: _v(0.1),
     hAl: hAl ?? _v(1.8),
-    na: _na(),
+    na: na ?? _na(),
     s020: _v(8),
     s2040: _na(),
     b: _v(0.3),

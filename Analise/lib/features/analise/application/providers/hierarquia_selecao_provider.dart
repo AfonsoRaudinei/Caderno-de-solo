@@ -23,6 +23,7 @@ class HierarquiaSelecaoState {
     this.clienteId,
     this.fazendaId,
     this.talhaoId,
+    this.clienteIdFixo,
     this.isLoading = false,
     this.erro,
     this.modo = HierarquiaSelecaoModo.selecionar,
@@ -33,10 +34,15 @@ class HierarquiaSelecaoState {
   final String? clienteId;
   final String? fazendaId;
   final String? talhaoId;
+
+  /// Cliente pré-vinculado (ex.: import a partir do detalhe do cliente).
+  final String? clienteIdFixo;
   final bool isLoading;
   final String? erro;
   final HierarquiaSelecaoModo modo;
   final bool requiresLogin;
+
+  bool get clienteTravado => clienteIdFixo?.trim().isNotEmpty == true;
 
   ClienteEntity? get clienteAtual {
     final id = clienteId?.trim() ?? '';
@@ -77,6 +83,7 @@ class HierarquiaSelecaoState {
     String? clienteId,
     String? fazendaId,
     String? talhaoId,
+    String? clienteIdFixo,
     bool? isLoading,
     String? erro,
     HierarquiaSelecaoModo? modo,
@@ -85,6 +92,7 @@ class HierarquiaSelecaoState {
     bool clearCliente = false,
     bool clearFazenda = false,
     bool clearTalhao = false,
+    bool clearClienteIdFixo = false,
   }) {
     return HierarquiaSelecaoState(
       clientes: clientes ?? this.clientes,
@@ -94,6 +102,8 @@ class HierarquiaSelecaoState {
       talhaoId: clearTalhao || clearFazenda || clearCliente
           ? null
           : talhaoId ?? this.talhaoId,
+      clienteIdFixo:
+          clearClienteIdFixo ? null : clienteIdFixo ?? this.clienteIdFixo,
       isLoading: isLoading ?? this.isLoading,
       erro: clearErro ? null : erro ?? this.erro,
       modo: modo ?? this.modo,
@@ -121,9 +131,23 @@ class HierarquiaSelecaoNotifier extends StateNotifier<HierarquiaSelecaoState> {
   final ClienteRepository _repository;
   final Future<String?> Function({Duration timeout}) _waitForCurrentUserId;
 
-  Future<void> inicializar(HierarquiaSelecaoSugestao sugestao) async {
+  Future<void> inicializar(
+    HierarquiaSelecaoSugestao sugestao, {
+    String? clienteIdFixo,
+  }) async {
+    final idFixo = clienteIdFixo?.trim();
+    if (idFixo != null && idFixo.isNotEmpty) {
+      state = state.copyWith(clienteIdFixo: idFixo);
+    }
     await carregarClientes();
     if (!mounted) return;
+
+    if (state.clienteTravado) {
+      _aplicarClienteFixo(state.clienteIdFixo!);
+      _aplicarSugestaoFazendaTalhao(sugestao);
+      return;
+    }
+
     _aplicarSugestao(sugestao);
   }
 
@@ -164,6 +188,8 @@ class HierarquiaSelecaoNotifier extends StateNotifier<HierarquiaSelecaoState> {
   }
 
   void selecionarCliente(String? id) {
+    if (state.clienteTravado) return;
+
     state = state.copyWith(
       clienteId: id,
       clearFazenda: true,
@@ -191,6 +217,9 @@ class HierarquiaSelecaoNotifier extends StateNotifier<HierarquiaSelecaoState> {
   }
 
   void abrirModo(HierarquiaSelecaoModo modo) {
+    if (state.clienteTravado && modo == HierarquiaSelecaoModo.criarCliente) {
+      return;
+    }
     state = state.copyWith(modo: modo, clearErro: true);
   }
 
@@ -202,6 +231,8 @@ class HierarquiaSelecaoNotifier extends StateNotifier<HierarquiaSelecaoState> {
   }
 
   Future<bool> criarCliente(String nome) async {
+    if (state.clienteTravado) return false;
+
     final normalized = nome.trim();
     if (normalized.isEmpty) {
       state = state.copyWith(erro: 'Informe o nome do cliente.');
@@ -378,6 +409,18 @@ class HierarquiaSelecaoNotifier extends StateNotifier<HierarquiaSelecaoState> {
     );
   }
 
+  void _aplicarClienteFixo(String clienteId) {
+    final exists = state.clientes.any((cliente) => cliente.id == clienteId);
+    if (!exists) return;
+
+    state = state.copyWith(
+      clienteId: clienteId,
+      clearFazenda: true,
+      clearTalhao: true,
+      clearErro: true,
+    );
+  }
+
   void _aplicarSugestao(HierarquiaSelecaoSugestao sugestao) {
     if (sugestao.isEmpty || state.clientes.isEmpty) return;
 
@@ -393,9 +436,19 @@ class HierarquiaSelecaoNotifier extends StateNotifier<HierarquiaSelecaoState> {
     }
     if (cliente == null) return;
 
+    _aplicarSugestaoFazendaTalhao(sugestao, cliente: cliente);
+  }
+
+  void _aplicarSugestaoFazendaTalhao(
+    HierarquiaSelecaoSugestao sugestao, {
+    ClienteEntity? cliente,
+  }) {
+    final alvo = cliente ?? state.clienteAtual;
+    if (alvo == null) return;
+
     FazendaEntity? fazenda;
     if (sugestao.fazenda.trim().isNotEmpty) {
-      for (final item in cliente.fazendas) {
+      for (final item in alvo.fazendas) {
         if (_textoCompativel(sugestao.fazenda, item.nome)) {
           fazenda = item;
           break;
@@ -414,7 +467,7 @@ class HierarquiaSelecaoNotifier extends StateNotifier<HierarquiaSelecaoState> {
     }
 
     state = state.copyWith(
-      clienteId: cliente.id,
+      clienteId: alvo.id,
       fazendaId: fazenda?.id,
       talhaoId: talhao?.id,
     );

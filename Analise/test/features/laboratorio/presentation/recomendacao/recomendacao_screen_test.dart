@@ -394,6 +394,13 @@ void main() {
     );
     expect(result.recomendacao, isNotNull);
     expect(result.diagnostico.valido, isTrue);
+    expect(find.byKey(const Key('recomendacao_rosto_fazenda')), findsOneWidget);
+    expect(find.text('Fazenda A'), findsWidgets);
+    expect(
+      find.text('Perfil Soja · ① Saturação por Bases (V%)'),
+      findsWidgets,
+    );
+    expect(find.text('Caderno de Solo'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.byKey(const Key('btn_exportar_pdf')),

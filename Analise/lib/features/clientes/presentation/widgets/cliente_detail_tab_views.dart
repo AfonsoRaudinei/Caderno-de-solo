@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:soloforte/features/clientes/presentation/utils/cliente_analise_entrada_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:soloforte/core/constants/app_routes.dart';
@@ -295,9 +296,11 @@ class ClienteDetailAnalisesTab extends ConsumerStatefulWidget {
   const ClienteDetailAnalisesTab({
     super.key,
     required this.clienteId,
+    required this.clienteNome,
   });
 
   final String clienteId;
+  final String clienteNome;
 
   @override
   ConsumerState<ClienteDetailAnalisesTab> createState() =>
@@ -321,30 +324,58 @@ class _ClienteDetailAnalisesTabState
     }
 
     if (analises.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            'Nenhuma análise vinculada a este cliente.\nImporte um laudo PDF e selecione este cliente na hierarquia.',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.body.copyWith(color: palette.textSecondary),
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          AppSurface(
+            showBorder: true,
+            child: Text(
+              'Nenhuma análise vinculada a este cliente.\n'
+              'Importe um laudo PDF ou insira os dados manualmente.',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.body.copyWith(color: palette.textSecondary),
+            ),
           ),
-        ),
+          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AppButtonText(
+              label: '+ Adicionar Análise',
+              onPressed: () => showClienteAnaliseEntradaSheet(
+                context,
+                ref,
+                clienteId: widget.clienteId,
+                clienteNome: widget.clienteNome,
+              ),
+            ),
+          ),
+        ],
       );
     }
 
-    return ListView.builder(
+    return ListView(
       padding: const EdgeInsets.all(16),
-      itemCount: analises.length,
-      itemBuilder: (context, index) {
-        final analise = analises[index];
-        return ClienteAnaliseListTile(
-          analise: analise,
-          onTap: () => context.push(
-            '${AppRoutes.analise}/detalhe/${analise.id}',
+      children: [
+        for (final analise in analises)
+          ClienteAnaliseListTile(
+            analise: analise,
+            onTap: () => context.push(
+              '${AppRoutes.analise}/detalhe/${analise.id}',
+            ),
           ),
-        );
-      },
+        Align(
+          alignment: Alignment.centerLeft,
+          child: AppButtonText(
+            label: '+ Adicionar Análise',
+            onPressed: () => showClienteAnaliseEntradaSheet(
+              context,
+              ref,
+              clienteId: widget.clienteId,
+              clienteNome: widget.clienteNome,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

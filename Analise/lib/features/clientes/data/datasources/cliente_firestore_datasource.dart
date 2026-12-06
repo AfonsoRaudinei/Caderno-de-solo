@@ -68,7 +68,7 @@ class ClienteFirestoreDatasource {
     try {
       final snapshot = await _collection.doc(id).get();
       if (!snapshot.exists) return null;
-      return _hydrateCliente(snapshot);
+      return await _hydrateCliente(snapshot);
     } on FirebaseException catch (e) {
       if (_isPermissionDenied(e)) {
         throw const ClienteSessionException();
@@ -89,7 +89,7 @@ class ClienteFirestoreDatasource {
       if (!tokenSnap.exists) return null;
       final clienteId = tokenSnap.data()?['clienteId'] as String?;
       if (clienteId == null || clienteId.isEmpty) return null;
-      return buscarClientePorId(clienteId);
+      return await buscarClientePorId(clienteId);
     } on FirebaseException catch (e) {
       if (_isPermissionDenied(e)) {
         throw const ClienteSessionException();
@@ -104,11 +104,15 @@ class ClienteFirestoreDatasource {
 
   Future<List<ClienteEntity>> listarClientes(String usuarioId) async {
     try {
-      final query = await _collection
-          .where('usuarioId', isEqualTo: usuarioId)
-          .orderBy('nome')
-          .get();
-      return Future.wait(query.docs.map(_hydrateCliente));
+      // Sem orderBy no Firestore: where+orderBy exige índice composto que não
+      // estava provisionado em produção (failed-precondition). Ordena em Dart.
+      final query =
+          await _collection.where('usuarioId', isEqualTo: usuarioId).get();
+      final clientes = await Future.wait(query.docs.map(_hydrateCliente));
+      clientes.sort(
+        (a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()),
+      );
+      return clientes;
     } on FirebaseException catch (e) {
       if (_isPermissionDenied(e)) {
         throw const ClienteSessionException();
