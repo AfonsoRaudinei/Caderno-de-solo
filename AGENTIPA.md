@@ -61,13 +61,13 @@ O binário já pode ser escolhido numa versão 1.0.1 e enviado à Apple, enquant
 | 188 | — | Pronta para envio | — | 6 dias | GE | 1 | 2 | 17 |
 | 187 | — | Pronta para envio | — | 6 dias | GE | 1 | 2 | 17 |
 
-`pubspec.yaml` local está em `1.0.1+194` (IPA gerada nesta máquina em 2026-12-05; aguardar processamento no ASC).
-O último build **processado** no Connect segue sendo **193**.
+`pubspec.yaml` local está em `1.0.1+199` (IPA **199** gerada nesta máquina em 2026-12-06; aguardar upload e processamento no ASC).
+O último build **processado** no Connect, na leitura de 2026-12-05, segue sendo **193** — reler o Connect antes do upload.
 A janela de 90 dias do TestFlight da 193, contada de 4 out 2026, fecha no começo de janeiro de 2027.
 Antes de submeter, reler “Expira em …” na linha ativa. Build expirado não entra na revisão.
 
-Não recompilar **193**. Após upload/processamento da **194**, ela passa a ser o build candidato à loja.
-A próxima IPA local, depois da 194 processada, será **195**.
+Não recompilar **193**. Builds **194–198** não constam no histórico local desta máquina; a **199** é a candidata atual ao Transporter.
+Após o processamento da **199** no ASC, a próxima IPA local deve ser **200** ou maior que o último build processado no Connect.
 
 ## Publicar a 193 (sem IPA nova)
 
@@ -293,3 +293,8 @@ Gate local, se houver IPA nova: `Analise/docs/release/FASE6_ENVIO_OPERACAO.md`.
   - Build: `1.0.1+194`
   - IPA: `Analise/build/ios/ipa/Caderno de Solo.ipa` (71,2 MB reportado pelo Flutter)
   - Observação: build gerado via `REQUIRE_SYNCFUSION_LICENSE=false ./build_ios.sh 194` na branch `cursor/fix-cliente-save-error-race-adad` (recomendação: card **Qualidade do Solo** só com gráfico `NutrientPhBarChart`; removidos Argila, MO e enxofre da seção); `product_modules_guard` aprovado (clientes=28 dart files); PDF lab smoke verde; validação Flutter confirmou `Build Number: 194`, `Version Number: 1.0.1`, bundle `com.soloforte.soloforte` e nome `Caderno de Solo`; `release_gate` reportou violações de import cruzado pré-existentes em `recomendacao_screen.dart` e `cliente_analise_entrada_sheet.dart`, mas a exportação concluiu; exportação via `tool/export_options_app_store.plist` com `manageAppVersionAndBuildNumber=false`; **pendente** upload ao ASC e confirmação de processamento — preferir rebuild com `export SYNCFUSION_LICENSE_KEY=…` se exigir compliance explícito no `dart-define`
+
+- 2026-12-06: IPA 199 concluída com sucesso.
+  - Build: `1.0.1+199`
+  - IPA: `Analise/build/ios/ipa/Caderno de Solo.ipa` (68 MB no disco / 71,2 MB reportado pelo Flutter)
+  - Observação: build gerado via `./build_ios.sh 199` na branch `cursor/padrao-design-emocional-eb7c` (padrão emocional `docs/DESIGN_EMOCIONAL.md`, plano `docs/PLANO_MELHORIA_APP.md`, quality-gate verde no GitHub, remoção do `_toLaudo` morto em `recomendacao_screen.dart`); `product_modules_guard` e `release_gate` completos (quality + observability + cobertura); `Info.plist` embutido confirmou `CFBundleVersion=199`, `CFBundleShortVersionString=1.0.1`, bundle `com.soloforte.soloforte` e nome `Caderno de Solo`; exportação via `tool/export_options_app_store.plist` com `manageAppVersionAndBuildNumber=false`; `SYNCFUSION_LICENSE_KEY` não estava no ambiente — mesmo critério da IPA 194; **pendente** upload pelo Transporter e processamento no ASC
