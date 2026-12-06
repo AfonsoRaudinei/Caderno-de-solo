@@ -1,6 +1,6 @@
 name: soloforte
 description: App profissional de análise e recomendação de fertilidade de solo.
-version: 1.0.1+192
+version: 1.0.1+194
 publish_to: 'none'
 
 environment:
@@ -61,6 +61,7 @@ dependencies:
   hooks_riverpod: ^2.6.1
   path_provider: ^2.1.0
   share_plus: ^10.0.0
+  url_launcher: ^6.3.1
   file_picker: ^8.0.0
   qr_flutter: ^4.1.0
 
