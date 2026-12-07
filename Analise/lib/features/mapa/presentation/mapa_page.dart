@@ -104,11 +104,15 @@ class _MapaPageState extends ConsumerState<MapaPage> {
               top: MediaQuery.paddingOf(context).top + 12,
               left: 16,
               right: 72,
-              child: const Align(
+              child: Align(
                 alignment: Alignment.centerLeft,
                 child: _MapStatusBadge(
                   icon: Icons.place_outlined,
-                  text: 'O laudo, no lugar dele.',
+                  text: switch (pins.length) {
+                    0 => 'Nenhuma análise no mapa',
+                    1 => '1 análise no mapa',
+                    final n => '$n análises no mapa',
+                  },
                 ),
               ),
             ),

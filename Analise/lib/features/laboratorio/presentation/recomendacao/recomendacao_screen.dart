@@ -83,7 +83,7 @@ class _RecomendacaoScreenState extends ConsumerState<RecomendacaoScreen> {
 
     final n = _analiseIdsSelecionados.length;
     final labelBotao =
-        n > 1 ? '✦ Gerar Média de $n Amostras' : '✦ Gerar Recomendação';
+        n > 1 ? 'Gerar média de $n amostras' : 'Gerar recomendação';
     final request = RecomendacaoRequest(
       analiseIds: _analiseIdsSelecionados,
       calibracaoId: _calibracaoIdSelecionada,
@@ -186,7 +186,6 @@ class _RecomendacaoScreenState extends ConsumerState<RecomendacaoScreen> {
                 AppButton(
                   key: const Key('btn_gerar_recomendacao'),
                   label: labelBotao,
-                  icon: Icons.auto_awesome_rounded,
                   onPressed: (_analiseIdsSelecionados.isEmpty ||
                           _calibracaoIdSelecionada == null)
                       ? null

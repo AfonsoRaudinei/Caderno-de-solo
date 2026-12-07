@@ -1,9 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:soloforte/core/theme/app_colors.dart';
 import 'package:soloforte/core/theme/app_text_styles.dart';
 import 'package:soloforte/core/theme/app_theme.dart';
+import 'package:soloforte/core/theme/app_theme_palette.dart';
 import 'package:soloforte/core/widgets/app_dropdown.dart';
 import 'package:soloforte/features/analise/application/providers/analise_provider.dart';
 import 'package:soloforte/features/analise/domain/entities/analise_solo.dart';
@@ -118,164 +119,160 @@ class _RecomendacaoSelecaoAnalisesState
         .toList(growable: false);
   }
 
-  String? _laboratorioAtivo(List<AnaliseSolo> todas) {
-    if (widget.selecionados.isEmpty) return null;
-    final primeira = todas.where((a) => a.id == widget.selecionados.first);
-    if (primeira.isEmpty) return null;
-    return primeira.first.laboratorio.trim();
-  }
-
   Future<void> _abrirSheetAdicionar(List<AnaliseSolo> candidatas) async {
-    final labAtivo = _laboratorioAtivo(
-      ref.read(analiseNotifierProvider).valueOrNull ?? const [],
-    );
+    final todas = ref.read(analiseNotifierProvider).valueOrNull ?? const [];
+    final palette = context.appPalette;
 
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.bgSecondary,
+      showDragHandle: false,
+      backgroundColor: palette.background,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppDimens.radius2xl),
+        ),
       ),
-      builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.border,
-                      borderRadius: BorderRadius.circular(AppDimens.radiusPill),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Adicionar análises',
-                  style: AppTextStyles.label.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (labAtivo != null && labAtivo.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    'Mesmo laboratório: $labAtivo',
-                    style: AppTextStyles.caption.copyWith(
-                      color: AppColors.textSecond,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.5,
-                  ),
-                  child: candidatas.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 24),
-                          child: Text(
-                            'Nenhuma análise para os filtros atuais.',
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.body.copyWith(
-                              color: AppColors.textSecond,
-                            ),
-                          ),
-                        )
-                      : ListView.separated(
-                          shrinkWrap: true,
-                          itemCount: candidatas.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 6),
-                          itemBuilder: (context, index) {
-                            final analise = candidatas[index];
-                            final id = analise.id;
-                            final jaSelecionado =
-                                widget.selecionados.contains(id);
-                            final lab = analise.laboratorio.trim();
-                            final labBloqueado = labAtivo != null &&
-                                labAtivo.isNotEmpty &&
-                                !jaSelecionado &&
-                                lab != labAtivo;
-                            final prof = normalizarProfundidadeRecomendacao(
-                              analise.profundidade,
-                            );
+      builder: (sheetContext) {
+        // Seleção local: o sheet fica aberto e permite marcar várias análises.
+        var atual = List<String>.from(widget.selecionados);
+        return StatefulBuilder(
+          builder: (context, setSheet) {
+            final labAtivo = _laboratorioAtivoDe(atual, todas);
 
-                            return Opacity(
-                              opacity: labBloqueado ? 0.4 : 1,
-                              child: Material(
-                                color: AppColors.bgPrimary,
-                                borderRadius: BorderRadius.circular(10),
-                                child: InkWell(
-                                  key: Key('amostra_option_$id'),
-                                  borderRadius: BorderRadius.circular(10),
-                                  onTap: labBloqueado
-                                      ? null
-                                      : () {
-                                          final novos = List<String>.from(
-                                            widget.selecionados,
-                                          );
-                                          if (jaSelecionado) {
-                                            novos.remove(id);
-                                          } else {
-                                            novos.add(id);
-                                          }
-                                          widget.onChanged(novos);
-                                          Navigator.of(context).pop();
-                                        },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 12,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          jaSelecionado
-                                              ? Icons.check_circle
-                                              : labBloqueado
-                                                  ? Icons.remove_circle_outline
-                                                  : Icons
-                                                      .radio_button_unchecked,
-                                          size: 20,
-                                          color: jaSelecionado
-                                              ? AppColors.primary
-                                              : AppColors.textTertiary,
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            chipLabelAnalise(analise),
-                                            style: AppTextStyles.body,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        _DepthPill(label: prof),
-                                      ],
-                                    ),
-                                  ),
+            void alternar(String id) {
+              HapticFeedback.selectionClick();
+              setSheet(() {
+                atual = atual.contains(id)
+                    ? (List<String>.from(atual)..remove(id))
+                    : [...atual, id];
+              });
+              widget.onChanged(List<String>.from(atual));
+            }
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: palette.borderStrong,
+                          borderRadius:
+                              BorderRadius.circular(AppDimens.radiusPill),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Escolha as análises',
+                      style: AppTextStyles.headline.copyWith(
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      labAtivo != null && labAtivo.isNotEmpty
+                          ? 'Marque quantas quiser. Mesmo laboratório: $labAtivo.'
+                          : 'Marque quantas quiser.',
+                      style: AppTextStyles.body.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+                      ),
+                      child: candidatas.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 24),
+                              child: Text(
+                                'Nenhuma análise para os filtros atuais.',
+                                textAlign: TextAlign.center,
+                                style: AppTextStyles.body.copyWith(
+                                  color: palette.textSecondary,
                                 ),
                               ),
-                            );
-                          },
+                            )
+                          : ListView.separated(
+                              shrinkWrap: true,
+                              itemCount: candidatas.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: 8),
+                              itemBuilder: (context, index) {
+                                final analise = candidatas[index];
+                                final id = analise.id;
+                                final marcado = atual.contains(id);
+                                final lab = analise.laboratorio.trim();
+                                final bloqueado = labAtivo != null &&
+                                    labAtivo.isNotEmpty &&
+                                    !marcado &&
+                                    lab != labAtivo;
+                                return _OpcaoAnalise(
+                                  optionKey: Key('amostra_option_$id'),
+                                  titulo: chipLabelAnalise(analise),
+                                  profundidade:
+                                      normalizarProfundidadeRecomendacao(
+                                    analise.profundidade,
+                                  ),
+                                  marcado: marcado,
+                                  bloqueado: bloqueado,
+                                  onTap: bloqueado ? null : () => alternar(id),
+                                );
+                              },
+                            ),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      height: 50,
+                      child: FilledButton(
+                        key: const Key('btn_concluir_selecao'),
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: palette.accent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: Text(
+                            atual.isEmpty
+                                ? 'Concluir'
+                                : 'Concluir · ${atual.length} '
+                                    '${atual.length == 1 ? 'selecionada' : 'selecionadas'}',
+                            key: ValueKey<int>(atual.length),
+                            style: AppTextStyles.button,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );
   }
 
+  String? _laboratorioAtivoDe(List<String> ids, List<AnaliseSolo> todas) {
+    if (ids.isEmpty) return null;
+    final primeira = todas.where((a) => a.id == ids.first);
+    if (primeira.isEmpty) return null;
+    return primeira.first.laboratorio.trim();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final palette = context.appPalette;
     final clienteState = ref.watch(clienteProvider);
     final clientes = clienteState.clientes;
     final clienteId = _clienteId;
@@ -317,114 +314,58 @@ class _RecomendacaoSelecaoAnalisesState
               .toList(growable: false),
           onChanged: clientes.isEmpty ? null : _onClienteChanged,
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppDimens.lg),
         Text(
           'Profundidade',
-          style: AppTextStyles.label.copyWith(color: AppColors.textSecond),
+          style: AppTextStyles.label.copyWith(color: palette.textSecondary),
         ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
+        const SizedBox(height: AppDimens.sm),
+        Row(
           children: [
-            FilterChip(
-              key: const Key('filtro_prof_0_20'),
-              label: const Text('0-20'),
+            _DepthToggle(
+              toggleKey: const Key('filtro_prof_0_20'),
+              label: '0-20 cm',
               selected: _filtro020,
-              onSelected: (v) => setState(() => _filtro020 = v),
-              selectedColor: AppColors.primary.withValues(alpha: 0.14),
-              checkmarkColor: AppColors.primary,
-              labelStyle: AppTextStyles.caption.copyWith(
-                color: _filtro020 ? AppColors.primary : AppColors.textSecond,
-                fontWeight: FontWeight.w600,
-              ),
+              onTap: () => setState(() => _filtro020 = !_filtro020),
             ),
-            FilterChip(
-              key: const Key('filtro_prof_20_40'),
-              label: const Text('20-40'),
+            const SizedBox(width: AppDimens.sm),
+            _DepthToggle(
+              toggleKey: const Key('filtro_prof_20_40'),
+              label: '20-40 cm',
               selected: _filtro2040,
-              onSelected: (v) => setState(() => _filtro2040 = v),
-              selectedColor: AppColors.primary.withValues(alpha: 0.14),
-              checkmarkColor: AppColors.primary,
-              labelStyle: AppTextStyles.caption.copyWith(
-                color: _filtro2040 ? AppColors.primary : AppColors.textSecond,
-                fontWeight: FontWeight.w600,
-              ),
+              onTap: () => setState(() => _filtro2040 = !_filtro2040),
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        Text(
-          'Amostras selecionadas',
-          style: AppTextStyles.label.copyWith(color: AppColors.textSecond),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ...selecionadas.map((analise) {
-              return InputChip(
-                key: Key('chip_selecionada_${analise.id}'),
-                label: Text(chipLabelAnalise(analise)),
-                onDeleted: () {
-                  final novos = List<String>.from(widget.selecionados)
-                    ..remove(analise.id);
-                  widget.onChanged(novos);
-                },
-                deleteIconColor: AppColors.textSecond,
-                backgroundColor: AppColors.primary.withValues(alpha: 0.08),
-                side: BorderSide(
-                  color: AppColors.primary.withValues(alpha: 0.25),
-                ),
-                labelStyle: AppTextStyles.caption.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                visualDensity: VisualDensity.compact,
-              );
-            }),
-            ActionChip(
-              key: const Key('btn_adicionar_amostra'),
-              avatar: const Icon(
-                CupertinoIcons.plus,
-                size: 16,
-                color: AppColors.primary,
-              ),
-              label: const Text('Adicionar'),
-              onPressed: clienteId == null || clienteId.isEmpty
-                  ? null
-                  : () => _abrirSheetAdicionar(candidatas),
-              backgroundColor: AppColors.bgPrimary,
-              side: const BorderSide(color: AppColors.border),
-              labelStyle: AppTextStyles.caption.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-              ),
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              visualDensity: VisualDensity.compact,
-            ),
-          ],
+        const SizedBox(height: AppDimens.lg),
+        _SelecionadasSanfona(
+          selecionadas: selecionadas,
+          habilitaAdicionar: clienteId != null && clienteId.isNotEmpty,
+          onAdicionar: () => _abrirSheetAdicionar(candidatas),
+          onRemover: (id) {
+            HapticFeedback.selectionClick();
+            widget.onChanged(
+              List<String>.from(widget.selecionados)..remove(id),
+            );
+          },
         ),
         if (clienteId == null || clienteId.isEmpty) ...[
           const SizedBox(height: 8),
           Text(
             'Selecione um cliente para listar as análises.',
-            style: AppTextStyles.caption.copyWith(color: AppColors.textSecond),
+            style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
           ),
         ] else if (doCliente.isEmpty) ...[
           const SizedBox(height: 8),
           Text(
             'Nenhuma análise vinculada a este cliente.',
-            style: AppTextStyles.caption.copyWith(color: AppColors.textSecond),
+            style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
           ),
         ] else if (candidatas.isEmpty) ...[
           const SizedBox(height: 8),
           Text(
             'Nenhuma análise nas profundidades filtradas.',
-            style: AppTextStyles.caption.copyWith(color: AppColors.textSecond),
+            style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
           ),
         ],
       ],
@@ -437,25 +378,317 @@ class _RecomendacaoSelecaoAnalisesState
   }
 }
 
-class _DepthPill extends StatelessWidget {
-  const _DepthPill({required this.label});
+/// Pílula de profundidade: liga/desliga com transição suave de cor.
+class _DepthToggle extends StatelessWidget {
+  const _DepthToggle({
+    required this.toggleKey,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
+  final Key toggleKey;
   final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE5E5E7),
-        borderRadius: BorderRadius.circular(4),
+    final palette = context.appPalette;
+    return GestureDetector(
+      key: toggleKey,
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: selected
+              ? palette.accent.withValues(alpha: 0.12)
+              : palette.surfaceAlt,
+          borderRadius: BorderRadius.circular(AppDimens.radiusPill),
+          border: Border.all(
+            color: selected ? palette.accent : Colors.transparent,
+            width: 1.2,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: AppTextStyles.label.copyWith(
+                color: selected ? palette.accent : palette.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontSize: 11,
-          color: Color(0xFF86868B),
-          fontWeight: FontWeight.w500,
+    );
+  }
+}
+
+/// Sanfona das análises escolhidas: o cabeçalho resume, o corpo lista.
+class _SelecionadasSanfona extends StatefulWidget {
+  const _SelecionadasSanfona({
+    required this.selecionadas,
+    required this.habilitaAdicionar,
+    required this.onAdicionar,
+    required this.onRemover,
+  });
+
+  final List<AnaliseSolo> selecionadas;
+  final bool habilitaAdicionar;
+  final VoidCallback onAdicionar;
+  final ValueChanged<String> onRemover;
+
+  @override
+  State<_SelecionadasSanfona> createState() => _SelecionadasSanfonaState();
+}
+
+class _SelecionadasSanfonaState extends State<_SelecionadasSanfona> {
+  bool _aberta = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.appPalette;
+    final total = widget.selecionadas.length;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      decoration: BoxDecoration(
+        color: palette.surfaceAlt,
+        borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+        border: Border.all(
+          color: total > 0
+              ? palette.accent.withValues(alpha: 0.28)
+              : Colors.transparent,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            key: const Key('sanfona_amostras_header'),
+            borderRadius: BorderRadius.circular(AppDimens.radiusLg),
+            onTap: total == 0
+                ? null
+                : () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _aberta = !_aberta);
+                  },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Amostras selecionadas',
+                          style: AppTextStyles.label.copyWith(
+                            color: palette.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: Text(
+                            total == 0
+                                ? 'Nenhuma ainda. Toque em Adicionar.'
+                                : total == 1
+                                    ? '1 análise na média'
+                                    : '$total análises entram na média',
+                            key: ValueKey<int>(total),
+                            style: AppTextStyles.caption.copyWith(
+                              color: palette.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (total > 0)
+                    AnimatedRotation(
+                      turns: _aberta ? 0.25 : 0,
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      child: Icon(
+                        CupertinoIcons.chevron_right,
+                        size: 18,
+                        color: palette.textTertiary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: (_aberta && total > 0)
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 4),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final analise in widget.selecionadas)
+                          TweenAnimationBuilder<double>(
+                            key: ValueKey('anim_${analise.id}'),
+                            tween: Tween(begin: 0.85, end: 1),
+                            duration: const Duration(milliseconds: 260),
+                            curve: Curves.easeOutBack,
+                            builder: (context, scale, child) => Transform.scale(
+                              scale: scale,
+                              child: child,
+                            ),
+                            child: InputChip(
+                              key: Key('chip_selecionada_${analise.id}'),
+                              label: Text(chipLabelAnalise(analise)),
+                              onDeleted: () => widget.onRemover(analise.id),
+                              deleteIconColor: palette.textSecondary,
+                              backgroundColor: palette.card,
+                              side: BorderSide(
+                                color: palette.accent.withValues(alpha: 0.25),
+                              ),
+                              labelStyle: AppTextStyles.caption.copyWith(
+                                color: palette.accent,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                      ],
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: const Key('btn_adicionar_amostra'),
+                onPressed: widget.habilitaAdicionar ? widget.onAdicionar : null,
+                style: TextButton.styleFrom(
+                  foregroundColor: palette.accent,
+                  textStyle: AppTextStyles.label.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                child: const Text('+ Adicionar'),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Linha do sheet: marca/desmarca com feedback de cor e ícone.
+class _OpcaoAnalise extends StatelessWidget {
+  const _OpcaoAnalise({
+    required this.optionKey,
+    required this.titulo,
+    required this.profundidade,
+    required this.marcado,
+    required this.bloqueado,
+    required this.onTap,
+  });
+
+  final Key optionKey;
+  final String titulo;
+  final String profundidade;
+  final bool marcado;
+  final bool bloqueado;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.appPalette;
+    return Opacity(
+      opacity: bloqueado ? 0.4 : 1,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          color:
+              marcado ? palette.accent.withValues(alpha: 0.10) : palette.card,
+          borderRadius: BorderRadius.circular(AppDimens.radiusMd),
+          border: Border.all(
+            color: marcado ? palette.accent : palette.border,
+            width: marcado ? 1.4 : 0.8,
+          ),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: optionKey,
+            borderRadius: BorderRadius.circular(AppDimens.radiusMd),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              child: Row(
+                children: [
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    transitionBuilder: (child, anim) =>
+                        ScaleTransition(scale: anim, child: child),
+                    child: Icon(
+                      marcado
+                          ? CupertinoIcons.checkmark_circle_fill
+                          : bloqueado
+                              ? CupertinoIcons.minus_circle
+                              : CupertinoIcons.circle,
+                      key: ValueKey<bool>(marcado),
+                      size: 24,
+                      color: marcado ? palette.accent : palette.textTertiary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      titulo,
+                      style: AppTextStyles.body.copyWith(
+                        color: palette.textPrimary,
+                        fontWeight: marcado ? FontWeight.w600 : FontWeight.w400,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: palette.surfaceAlt,
+                      borderRadius: BorderRadius.circular(AppDimens.radiusSm),
+                    ),
+                    child: Text(
+                      profundidade,
+                      style: AppTextStyles.caption.copyWith(
+                        color: palette.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

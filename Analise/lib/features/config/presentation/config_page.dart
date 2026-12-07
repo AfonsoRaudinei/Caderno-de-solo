@@ -153,24 +153,9 @@ class ConfigPage extends ConsumerWidget {
       backgroundColor: palette.background,
       body: CustomScrollView(
         slivers: [
-          SliverAppBar(
+          const SliverAppBar(
             pinned: true,
-            backgroundColor: palette.background,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            expandedHeight: 96,
-            flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsets.only(left: 20, bottom: 14),
-              title: Text(
-                'Configurações',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: palette.textPrimary,
-                ),
-              ),
-              background: ColoredBox(color: palette.background),
-            ),
+            title: Text('Configurações'),
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
@@ -499,7 +484,6 @@ class _IdentidadeVisualCard extends ConsumerWidget {
           _ImageUploadRow(
             title: 'Logomarca',
             subtitle: 'Aparece no cabeçalho das Recomendações',
-            icon: CupertinoIcons.building_2_fill,
             imageUrl: assets.logoUrl,
             isUploading: assets.isUploadingLogo,
             onUpload: notifier.uploadLogo,
@@ -531,7 +515,9 @@ enum _ImageShape { rectangle, wide }
 class _ImageUploadRow extends StatelessWidget {
   final String title;
   final String subtitle;
-  final IconData icon;
+
+  /// Sem ícone, a miniatura vazia mostra o texto "Logo".
+  final IconData? icon;
   final String? imageUrl;
   final bool isUploading;
   final Future<bool> Function() onUpload;
@@ -541,7 +527,7 @@ class _ImageUploadRow extends StatelessWidget {
   const _ImageUploadRow({
     required this.title,
     required this.subtitle,
-    required this.icon,
+    this.icon,
     required this.imageUrl,
     required this.isUploading,
     required this.onUpload,
@@ -585,9 +571,9 @@ class _ImageUploadRow extends StatelessWidget {
     final imageProvider = ImageSourceResolver.imageProvider(imageUrl);
     final hasRenderableImage = hasImage && imageProvider != null;
 
-    final double thumbW = shape == _ImageShape.wide ? 80 : 52;
-    final double thumbH = shape == _ImageShape.wide ? 40 : 52;
-    final double radius = shape == _ImageShape.wide ? 6 : 8;
+    const double thumbW = 72;
+    const double thumbH = 52;
+    const double radius = 8;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -635,11 +621,20 @@ class _ImageUploadRow extends StatelessWidget {
                                 ? BoxFit.contain
                                 : BoxFit.cover,
                           )
-                        : Icon(
-                            icon,
-                            size: 22,
-                            color: palette.textTertiary,
-                          ),
+                        : icon == null
+                            ? Center(
+                                child: Text(
+                                  'Logo',
+                                  style: AppTextStyles.caption.copyWith(
+                                    color: palette.textTertiary,
+                                  ),
+                                ),
+                              )
+                            : Icon(
+                                icon,
+                                size: 22,
+                                color: palette.textTertiary,
+                              ),
               ),
             ),
           ),

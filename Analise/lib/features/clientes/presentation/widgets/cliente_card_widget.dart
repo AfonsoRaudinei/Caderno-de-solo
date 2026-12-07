@@ -44,10 +44,7 @@ class ClienteCardWidget extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const AppIconFrame(
-            icon: Icons.person_outline_rounded,
-            size: AppDimens.listIconSize,
-          ),
+          _AvatarIniciais(nome: _displayName),
           const SizedBox(width: AppDimens.md),
           Expanded(
             child: Column(
@@ -69,7 +66,7 @@ class ClienteCardWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${cliente.fazendas.length} fazendas · token ${cliente.token}',
+                  '${cliente.fazendas.length} ${cliente.fazendas.length == 1 ? 'fazenda' : 'fazendas'} · token ${cliente.token}',
                   style: AppTextStyles.caption.copyWith(
                     color: palette.textTertiary,
                   ),
@@ -90,6 +87,42 @@ class ClienteCardWidget extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Avatar com as iniciais do cliente, no lugar de um ícone genérico.
+class _AvatarIniciais extends StatelessWidget {
+  const _AvatarIniciais({required this.nome});
+
+  final String nome;
+
+  String get _iniciais {
+    final partes =
+        nome.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (partes.isEmpty) return '?';
+    if (partes.length == 1) return partes.first[0].toUpperCase();
+    return (partes.first[0] + partes.last[0]).toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.appPalette;
+    return Container(
+      width: AppDimens.listIconSize,
+      height: AppDimens.listIconSize,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: palette.accent.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppDimens.radiusMd),
+      ),
+      child: Text(
+        _iniciais,
+        style: AppTextStyles.label.copyWith(
+          color: palette.accent,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

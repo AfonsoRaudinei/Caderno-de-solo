@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -323,6 +324,8 @@ Future<void> _adicionarAmostra(WidgetTester tester, String analiseId) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(Key('amostra_option_$analiseId')));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('btn_concluir_selecao')));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _setCalibracao(WidgetTester tester, String value) async {
@@ -459,7 +462,7 @@ void main() {
       await tester.tap(find.byKey(const Key('btn_adicionar_amostra')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('amostra_option_a-3')), findsOneWidget);
-      expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
+      expect(find.byIcon(CupertinoIcons.minus_circle), findsOneWidget);
     },
   );
 

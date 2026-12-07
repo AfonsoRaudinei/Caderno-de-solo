@@ -281,6 +281,8 @@ Future<void> _selectAnalise(WidgetTester tester, String analiseId) async {
   await tester.ensureVisible(option);
   await tester.tap(option);
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('btn_concluir_selecao')));
+  await tester.pumpAndSettle();
 
   await tester.tap(find.byKey(const Key('seletor_amostras_dropdown')));
   await tester.pumpAndSettle();

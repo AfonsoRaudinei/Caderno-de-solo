@@ -223,6 +223,8 @@ Future<void> _selectAmostra(WidgetTester tester, String analiseId) async {
   await _pumpAndDrain(tester);
   await tester.tap(find.byKey(Key('amostra_option_$analiseId')));
   await _pumpAndDrain(tester);
+  await tester.tap(find.byKey(const Key('btn_concluir_selecao')));
+  await _pumpAndDrain(tester);
 }
 
 Future<void> _selectCalibracao(WidgetTester tester, String calibracaoId) async {
