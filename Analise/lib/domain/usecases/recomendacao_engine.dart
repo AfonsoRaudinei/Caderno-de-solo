@@ -42,6 +42,7 @@ class RelacoesK with _$RelacoesK {
 class MicroResultado with _$MicroResultado {
   const factory MicroResultado({
     /// Símbolo do elemento (ex: 'Zn', 'B', 'Cu')
+    @Default(true) bool analisado,
     required String elemento,
 
     /// Teor atual na análise
@@ -183,6 +184,35 @@ class ResultadoRecomendacao with _$ResultadoRecomendacao {
 class RecomendacaoEngine {
   const RecomendacaoEngine();
 
+  static const avisoPisoLegacyP =
+      'Fósforo acima do NC: aplicado piso de manutenção.';
+
+  static String montarArgumentos({
+    required String metodoCalagem,
+    required double vEsperado,
+    required String modoFosforo,
+    required double ncFosforo,
+    required String criterioPotassio,
+  }) =>
+      'A recomendação cruza a análise selecionada com as regras da calibração. '
+      'Calcário foi calculado por $metodoCalagem com V% alvo de ${_fmt(vEsperado, 1)}. '
+      'Fósforo foi calculado no modo $modoFosforo com NC ${_fmt(ncFosforo, 1)} mg/dm³ e FEP configurado. '
+      'Potássio considerou o critério "$criterioPotassio" e FEK da calibração. '
+      'Micronutrientes foram gerados apenas para doses positivas e agrupados conforme os grupos ativos.';
+
+  static List<String> montarParcelamento(
+    double doseCalcario,
+    CalibracaoProfile calibracao,
+  ) {
+    if (doseCalcario <= 4) return <String>[];
+    final corretivos = _asMap(calibracao.parametrosCards['corretivos']);
+    final mes = _string(corretivos['mesAplicacao'], 'Setembro');
+    return <String>[
+      'Aplicação 1: 60% = ${_fmt(doseCalcario * 0.6, 2)} t/ha — $mes',
+      'Aplicação 2: 40% = ${_fmt(doseCalcario * 0.4, 2)} t/ha — ${_mesSeguinte(mes)}',
+    ];
+  }
+
   /// Ponto de entrada principal.
   /// Migração de _calcularResultado (RE1).
   ResultadoRecomendacao calcular({
@@ -301,7 +331,7 @@ class RecomendacaoEngine {
         _vEsperado(caEsperado, mgEsperado, analise.k, analise.ctc);
 
     final avisos = <String>[
-      if (legacyP) 'Fósforo acima do NC: aplicado piso de manutenção.',
+      if (legacyP) avisoPisoLegacyP,
       if (antagonismos.avisoKCTC)
         'K% na CTC acima de 7%. Risco de desequilíbrio.',
       if (antagonismos.avisoKMg) 'Relação K:Mg elevada. Monitorar antagonismo.',
@@ -314,19 +344,15 @@ class RecomendacaoEngine {
       ...resultadoGesso.observacoes.where((item) => item.contains('monitorar')),
     ];
 
-    final argumentos =
-        'A recomendação cruza a análise selecionada com as regras da calibração. '
-        'Calcário foi calculado por $metodoCalagem com V% alvo de ${_fmt(vEsperado, 1)}. '
-        'Fósforo foi calculado no modo $modoP com NC ${_fmt(ncP, 1)} mg/dm³ e FEP configurado. '
-        'Potássio considerou o critério "$criterioK" e FEK da calibração. '
-        'Micronutrientes foram gerados apenas para doses positivas e agrupados conforme os grupos ativos.';
+    final argumentos = montarArgumentos(
+      metodoCalagem: metodoCalagem,
+      vEsperado: vEsperado,
+      modoFosforo: modoP,
+      ncFosforo: ncP,
+      criterioPotassio: criterioK,
+    );
 
-    final parcelamento = doseCalcario > 4
-        ? <String>[
-            'Aplicação 1: 60% = ${_fmt(doseCalcario * 0.6, 2)} t/ha — ${_string(corretivos['mesAplicacao'], 'Setembro')}',
-            'Aplicação 2: 40% = ${_fmt(doseCalcario * 0.4, 2)} t/ha — ${_mesSeguinte(_string(corretivos['mesAplicacao'], 'Setembro'))}',
-          ]
-        : <String>[];
+    final parcelamento = montarParcelamento(doseCalcario, calibracao);
 
     // T4 — Absorção / Exportação P e K (informativo, separado da dose solo)
     final prodTha = calibracao.produtividadeEsperadaTha;

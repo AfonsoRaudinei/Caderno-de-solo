@@ -228,7 +228,14 @@ class _RecomendacaoScreenState extends ConsumerState<RecomendacaoScreen> {
             const SizedBox(height: 12),
 
             // BLOCO 1 — Identificação
-            RecomendacaoIdentificacaoSection(resultado: resultado),
+            RecomendacaoIdentificacaoSection(
+              resultado: resultado,
+              produtor: analisesAsync.valueOrNull
+                      ?.where((a) => _analiseIdsSelecionados.contains(a.id))
+                      .firstOrNull
+                      ?.produtor ??
+                  '',
+            ),
             Divider(height: 32, thickness: 0.5, color: palette.border),
 
             // BLOCO 2 — Qualidade do Solo

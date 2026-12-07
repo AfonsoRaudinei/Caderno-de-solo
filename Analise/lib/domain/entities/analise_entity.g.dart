@@ -39,6 +39,11 @@ _$AnaliseEntityImpl _$$AnaliseEntityImplFromJson(Map<String, dynamic> json) =>
       s2040: (json['s2040'] as num?)?.toDouble(),
       silte: (json['silte'] as num?)?.toDouble(),
       areiaTotal: (json['areiaTotal'] as num?)?.toDouble(),
+      phAgua: (json['phAgua'] as num?)?.toDouble(),
+      phCaCl2: (json['phCaCl2'] as num?)?.toDouble(),
+      teoresMicros: (json['teoresMicros'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, (e as num).toDouble()),
+      ),
     );
 
 Map<String, dynamic> _$$AnaliseEntityImplToJson(_$AnaliseEntityImpl instance) =>
@@ -74,4 +79,7 @@ Map<String, dynamic> _$$AnaliseEntityImplToJson(_$AnaliseEntityImpl instance) =>
       's2040': instance.s2040,
       'silte': instance.silte,
       'areiaTotal': instance.areiaTotal,
+      'phAgua': instance.phAgua,
+      'phCaCl2': instance.phCaCl2,
+      'teoresMicros': instance.teoresMicros,
     };

@@ -17,9 +17,21 @@ class RecomendacaoQualidadeSoloSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.appPalette;
-    final ph = resultado.analise.ph;
-    final eixos = DisponibilidadeNutrientesCalculator.calcular(ph);
-    final phLabel = ph.toStringAsFixed(1).replaceAll('.', ',');
+    final ph = PhEmAgua.de(
+      agua: resultado.analise.phAgua,
+      cacl2: resultado.analise.phCaCl2,
+    );
+    if (ph == null) {
+      return AppCardSection(
+        title: 'Qualidade do solo',
+        child: Text(
+          'pH em água ou CaCl2 não informado. Gráfico indisponível.',
+          style: AppTextStyles.body.copyWith(color: AppColors.warning),
+        ),
+      );
+    }
+    final eixos = DisponibilidadeNutrientesCalculator.calcular(ph.valor);
+    final phLabel = ph.valor.toStringAsFixed(1).replaceAll('.', ',');
 
     return AppCardSection(
       title: 'Qualidade do solo',
@@ -47,7 +59,7 @@ class RecomendacaoQualidadeSoloSection extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const TextSpan(text: '  (CaCl2)'),
+                TextSpan(text: '  (${ph.descricao})'),
               ],
             ),
           ),

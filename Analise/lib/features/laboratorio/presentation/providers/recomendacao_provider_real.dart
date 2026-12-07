@@ -14,6 +14,7 @@ import 'package:soloforte/domain/value_objects/valor_nutriente.dart';
 import 'package:soloforte/features/analise/application/providers/analise_provider.dart';
 import 'package:soloforte/features/analise/domain/entities/analise_solo.dart';
 import 'package:soloforte/features/config/application/providers/tabela_metricas_provider.dart';
+import 'package:soloforte/features/config/application/services/calculos_referencia_service.dart';
 import 'package:soloforte/features/laboratorio/presentation/calibracao/calibracao_controller.dart';
 export 'package:soloforte/domain/usecases/recomendacao_engine.dart'
     show ResultadoRecomendacao, MicroResultado, GrupoResultado;
@@ -116,6 +117,7 @@ final recomendacaoProvider =
       calibracao: calibracao,
       tabelas: tabelas,
       labelAnalise: label,
+      referencia: calcularReferencia(analiseMatches, calibracao),
     );
     return resultado;
   },

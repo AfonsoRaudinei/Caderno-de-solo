@@ -163,7 +163,7 @@ class _MicroNutrienteItem extends StatelessWidget {
               ),
             ),
             subtitle: Text(
-              '${micro.valorAtual.toStringAsFixed(2)} mg/dm³ · NC ${micro.nc.toStringAsFixed(2)}',
+              '${micro.analisado ? '${micro.valorAtual.toStringAsFixed(2)} mg/dm³' : 'Não analisado'} · NC ${micro.nc.toStringAsFixed(2)}',
               style: const TextStyle(fontSize: 12),
             ),
             children: [

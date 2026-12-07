@@ -36,6 +36,7 @@ ResultadoRecomendacao _resultado() {
       localizacao: 'Serrote',
       cultura: 'Soja',
       ph: 5.9,
+      phAgua: 5.9,
       mo: 2,
       p: 5,
       k: 0.3,
