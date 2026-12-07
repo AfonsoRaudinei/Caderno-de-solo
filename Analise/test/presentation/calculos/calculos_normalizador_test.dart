@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:soloforte/features/analise/domain/entities/analise_solo.dart';
+import 'package:soloforte/features/config/presentation/calculos/analise_normalizada.dart';
 import 'package:soloforte/features/config/presentation/calculos/calculos_normalizador.dart';
 
 AnaliseSolo _analise({
@@ -404,5 +405,47 @@ void main() {
     expect(completa.sb, closeTo(4.32, 1e-9));
     expect(completa.ctc, closeTo(6.05, 1e-9));
     expect(completa.argila, closeTo(41.9, 1e-9));
+  });
+
+  test('media deriva V%, m% e relacoes das medias (razao das medias)', () {
+    AnaliseNormalizada amostra(
+        String id, double ca, double mg, double k, double al, double hAl) {
+      final sb = ca + mg + k;
+      return AnaliseNormalizada(
+        id: id,
+        label: id,
+        talhao: id,
+        laboratorio: 'Exata Brasil',
+        ca: ca,
+        mg: mg,
+        k: k,
+        al: al,
+        hAl: hAl,
+        sb: sb,
+        ctc: sb + hAl,
+        ctcEfetiva: sb + al,
+        vPercent: sb / (sb + hAl) * 100,
+        mPercent: al / (sb + al) * 100,
+        caMgRel: ca / mg,
+        caKRel: ca / k,
+        mgKRel: mg / k,
+      );
+    }
+
+    final media = normalizador.calcularMedia([
+      amostra('a', 2.94, 1.21, 0.17, 0.0, 1.73),
+      amostra('b', 4.10, 1.55, 0.15, 0.2, 1.42),
+    ]);
+
+    const ca = (2.94 + 4.10) / 2;
+    const mg = (1.21 + 1.55) / 2;
+    const k = (0.17 + 0.15) / 2;
+    const sb = ca + mg + k;
+    const ctc = sb + (1.73 + 1.42) / 2;
+    expect(media.caKRel, closeTo(ca / k, 1e-9));
+    expect(media.mgKRel, closeTo(mg / k, 1e-9));
+    expect(media.caMgRel, closeTo(ca / mg, 1e-9));
+    expect(media.vPercent, closeTo(sb / ctc * 100, 1e-9));
+    expect(media.mPercent, closeTo(0.1 / (sb + 0.1) * 100, 1e-9));
   });
 }

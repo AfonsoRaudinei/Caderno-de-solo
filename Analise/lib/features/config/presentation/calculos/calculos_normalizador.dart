@@ -259,6 +259,15 @@ class CalculosNormalizador {
     }
 
     final mediaArgila = mediaNumerica(analises.map((a) => a.argila));
+    // Derivados da média saem das médias (razão das médias), não da média
+    // das razões por amostra.
+    final mediaCa = mediaNumerica(analises.map((a) => a.ca));
+    final mediaMg = mediaNumerica(analises.map((a) => a.mg));
+    final mediaK = mediaNumerica(analises.map((a) => a.k));
+    final mediaAl = mediaNumerica(analises.map((a) => a.al));
+    final mediaSb = mediaNumerica(analises.map((a) => a.sb));
+    final mediaCtc = mediaNumerica(analises.map((a) => a.ctc));
+    final mediaCtcEfetiva = mediaNumerica(analises.map((a) => a.ctcEfetiva));
     final classificacao = primeiroTexto(
           analises.map((a) => a.classificacaoTextura),
         ) ??
@@ -277,21 +286,23 @@ class CalculosNormalizador {
       pMehlich: mediaNumerica(analises.map((a) => a.pMehlich)),
       pResina: mediaNumerica(analises.map((a) => a.pResina)),
       pRem: mediaNumerica(analises.map((a) => a.pRem)),
-      k: mediaNumerica(analises.map((a) => a.k)),
+      k: mediaK,
       kMgDm3: mediaNumerica(analises.map((a) => a.kMgDm3)),
-      ca: mediaNumerica(analises.map((a) => a.ca)),
-      mg: mediaNumerica(analises.map((a) => a.mg)),
-      al: mediaNumerica(analises.map((a) => a.al)),
+      ca: mediaCa,
+      mg: mediaMg,
+      al: mediaAl,
       hAl: mediaNumerica(analises.map((a) => a.hAl)),
       na: mediaNumerica(analises.map((a) => a.na)),
-      sb: mediaNumerica(analises.map((a) => a.sb)),
-      ctc: mediaNumerica(analises.map((a) => a.ctc)),
-      ctcEfetiva: mediaNumerica(analises.map((a) => a.ctcEfetiva)),
-      vPercent: mediaNumerica(analises.map((a) => a.vPercent)),
-      mPercent: mediaNumerica(analises.map((a) => a.mPercent)),
-      caMgRel: mediaNumerica(analises.map((a) => a.caMgRel)),
-      caKRel: mediaNumerica(analises.map((a) => a.caKRel)),
-      mgKRel: mediaNumerica(analises.map((a) => a.mgKRel)),
+      sb: mediaSb,
+      ctc: mediaCtc,
+      ctcEfetiva: mediaCtcEfetiva,
+      vPercent: _derivarPercentual(mediaSb, mediaCtc) ??
+          mediaNumerica(analises.map((a) => a.vPercent)),
+      mPercent: _derivarPercentual(mediaAl, mediaCtcEfetiva) ??
+          mediaNumerica(analises.map((a) => a.mPercent)),
+      caMgRel: _ratio(mediaCa, mediaMg),
+      caKRel: _ratio(mediaCa, mediaK),
+      mgKRel: _ratio(mediaMg, mediaK),
       s020: mediaNumerica(analises.map((a) => a.s020)),
       s2040: mediaNumerica(analises.map((a) => a.s2040)),
       b: mediaNumerica(analises.map((a) => a.b)),
