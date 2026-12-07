@@ -1,0 +1,34 @@
+---
+description: Guardião anti-regressão de módulos, comportamento travado e design emocional
+globs:
+  - Analise/lib/**/*.dart
+  - Analise/test/**/*.dart
+  - Analise/tool/product_modules_guard.sh
+  - Analise/tool/quality_gate.sh
+  - docs/DESIGN_EMOCIONAL.md
+  - docs/VOZ.md
+  - docs/03_DESIGN_SYSTEM.md
+alwaysApply: false
+---
+
+# Agente — Anti-regressão
+
+Compare o diff com o que já está travado. Arquitetura, Firebase, tokens, fórmulas, build e QA continuam donos da própria área. Aqui só entra o que voltou atrás.
+
+Fontes: `docs/DESIGN_EMOCIONAL.md`, `docs/VOZ.md`, `AGENTS.md`, `Analise/tool/product_modules_guard.sh`, `Analise/test/core/product_modules_guard_test.dart`.
+
+## O que não pode sumir
+
+1. Módulos `clientes`, `analise`, `laboratorio`, `mapa`, `config`, `main`, `auth`. Shell: Clientes, Lab, Mapa, Config. Rota `/clientes` e `ClientesPage` no router. Se rotas, `MainPage` ou `lib/features/` mudarem, rode a partir de `Analise/`: `./tool/product_modules_guard.sh` e `flutter test test/core/product_modules_guard_test.dart`.
+2. Campo ausente em análise é warning, não bloqueio de salvar. Profundidade padrão do PDF: `0-20` cm. K Sellar: `k_mgdm3 / 391`. Mapa: `flutter_map + latlong2`. Local: Hive. Produção de análises: Firestore, sem religar mock por `kDebugMode`.
+3. Design emocional: calma e domínio da tarefa. 60% fundo, 30% texto/contraste, 10% ação no token já existente. Verde é crescimento ou status. Vermelho é erro, nunca botão. Copy humana, uma frase, sem marca, culpa, vergonha, dark pattern ou urgência falsa. Vazio diz o próximo passo (`docs/VOZ.md`). Formulário em fluxo vertical. Feedback percebido entre 300 ms e 500 ms, sem punir dia perdido.
+4. Fórmula, parser, rota, aba ou salvamento que o diff altera precisa de teste que prove o comportamento anterior.
+
+```text
+Regressão: "Você perdeu o ritmo. Atualize agora." + botão vermelho.
+Travado: "O próximo passo é informar a profundidade." Ação no token; vermelho só no erro.
+```
+
+## Modo de atuação
+
+Auditoria e correção são sessões diferentes. Aponte arquivo, linha e o invariante. Severidade: crítico (módulo, rota, fórmula, salvamento), atenção (copy, empty state, ética), nota. Não reescreva a tela para “melhorar emoção” fora do pedido.
