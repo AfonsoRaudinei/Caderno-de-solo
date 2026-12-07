@@ -1,4 +1,32 @@
-/// Scores de disponibilidade por pH (0–100), na ordem do radar de RECOMENDACAO.html.
+/// pH em água, base do radar. Sem leitura em água, estima por CaCl2.
+class PhEmAgua {
+  const PhEmAgua._(this.valor, this.cacl2Origem);
+
+  /// Diferença média entre pH em água e em CaCl2, definida para o produto.
+  static const diferencaAguaCaCl2 = 0.6;
+
+  final double valor;
+
+  /// Leitura em CaCl2 usada na estimativa; nulo quando o laudo traz água.
+  final double? cacl2Origem;
+
+  static PhEmAgua? de({double? agua, double? cacl2}) {
+    if (agua != null && agua > 0) return PhEmAgua._(agua, null);
+    if (cacl2 != null && cacl2 > 0) {
+      return PhEmAgua._(cacl2 + diferencaAguaCaCl2, cacl2);
+    }
+    return null;
+  }
+
+  String get descricao {
+    final origem = cacl2Origem;
+    if (origem == null) return 'em água';
+    String br(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
+    return 'em água, estimado: CaCl2 ${br(origem)} + ${br(diferencaAguaCaCl2)}';
+  }
+}
+
+/// Scores de disponibilidade por pH em água (0–100), na ordem do radar de RECOMENDACAO.html.
 class DisponibilidadeNutrientesCalculator {
   const DisponibilidadeNutrientesCalculator._();
 

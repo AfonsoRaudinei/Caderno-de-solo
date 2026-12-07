@@ -24,7 +24,9 @@ String rotuloFazenda({required String calibracao, String analise = ''}) {
 String rotuloCriterio({required String nome, required String metodo}) {
   final perfil = nome.trim();
   final calculo = metodo.trim();
-  if (perfil.isNotEmpty && calculo.isNotEmpty && perfil != calculo) {
+  // "⑥ Albrecht + Y" é o mesmo nome que o perfil "Albrecht + Y".
+  final calculoSemNumero = calculo.replaceFirst(RegExp(r'^[①-⑨]\s*'), '');
+  if (perfil.isNotEmpty && calculo.isNotEmpty && perfil != calculoSemNumero) {
     return '$perfil · $calculo';
   }
   if (perfil.isNotEmpty) return perfil;

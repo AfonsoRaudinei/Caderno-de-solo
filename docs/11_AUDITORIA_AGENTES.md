@@ -1,6 +1,6 @@
 # 11 — Plano de Auditoria por Blocos e Agentes de Manutenção (SoloForte)
 
-> **Status:** 🔄 plano definido; 6 agentes permanentes configurados; blocos 1–6 ainda ⬜.
+> **Status:** 🔄 plano definido; 8 agentes permanentes configurados; blocos 1–6 ainda ⬜.
 > **Ambiente de execução:** Cursor (Composer / Agent mode), usando o mesmo padrão `.cursor/rules/*.mdc` já validado em `RELATORIO_BLACKMODE_AUDITORIA.md`.
 > **Escopo:** somente orientação e configuração de agentes. Nenhum código Dart é gerado por este documento — cada bloco descreve *o que* auditar, *como* configurar o agente no Cursor e *qual* relatório ele deve produzir.
 > **Atualizado em:** 2026-08-25
@@ -186,6 +186,14 @@ Guardião do pipeline TestFlight e de `pubspec.yaml`. Gatilho: `pubspec.yaml`, `
 
 Guardião de testes e consolidação em `09`/`10`. Único com `alwaysApply: true`.
 
+### 4.7 `agente-anti-regressao.mdc`
+
+Guardião do que já está travado: módulos core, regras de negócio e design emocional (`docs/DESIGN_EMOCIONAL.md`, `docs/VOZ.md`). Gatilho: `Analise/lib/`, `Analise/test/`, guards em `Analise/tool/` e os docs de voz/design. Não substitui os seis anteriores — só aponta o que voltou atrás. `alwaysApply: false`.
+
+### 4.8 `agente-atualizacao.mdc`
+
+Sessão que escreve. Tira API deprecada e caminho morto com evidência no `flutter analyze`, num teste ou no pedido. Um item por sessão. Código atual vence `09`/`10` quando o documento está atrás (abas antigas). Sem globs: entra quando o pedido for atualizar código. `alwaysApply: false`.
+
 Persona completa de cada agente está no respectivo `.mdc`.
 
 ---
@@ -194,8 +202,10 @@ Persona completa de cada agente está no respectivo `.mdc`.
 
 1. Toda branch nova roda automaticamente sob o agente cujo `globs` casa com os arquivos tocados (Cursor aplica a regra por match de path).
 2. Mudanças que cruzam camadas (ex: novo campo em `AnaliseModel` que afeta `domain`, `data` e `presentation`) disparam mais de um agente — rode cada um em uma sessão própria, não tente um agente genérico fazer os três papéis.
-3. `agente-qa-testes` sempre fecha o ciclo antes do merge.
-4. A cada 2–4 semanas (ou a cada release para TestFlight), repita os Blocos 1–6 da Seção 3 como auditoria de regressão completa, não apenas incremental.
+3. `agente-anti-regressao` entra quando o diff pode desfazer módulo, rota, aba, salvamento ou o padrão de `docs/DESIGN_EMOCIONAL.md`. Ele não substitui o dono da área.
+4. `agente-atualizacao` é a sessão de correção: um item obsoleto por vez, com evidência. Não usa documento antigo para reescrever o shell.
+5. `agente-qa-testes` sempre fecha o ciclo antes do merge.
+6. A cada 2–4 semanas (ou a cada release para TestFlight), repita os Blocos 1–6 da Seção 3 como auditoria de regressão completa, não apenas incremental.
 
 ---
 
@@ -236,3 +246,5 @@ Entregue docs/RELATORIO_AUDITORIA_CORE.md no template da seção 3.6.
 | Agente Fórmulas | ✅ configurado | `.cursor/rules/agente-formulas.mdc` |
 | Agente Build & Release | ✅ configurado | `.cursor/rules/agente-build-release.mdc` |
 | Agente QA & Testes | ✅ configurado | `.cursor/rules/agente-qa-testes.mdc` |
+| Agente Anti-regressão | ✅ configurado | `.cursor/rules/agente-anti-regressao.mdc` |
+| Agente Atualização | ✅ configurado | `.cursor/rules/agente-atualizacao.mdc` |

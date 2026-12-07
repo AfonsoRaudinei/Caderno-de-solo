@@ -39,6 +39,11 @@ class AnaliseEntity with _$AnaliseEntity {
     double? s2040,
     double? silte,
     double? areiaTotal,
+    // ── pH por método (SMP não entra) ─────────────────────────────
+    double? phAgua,
+    double? phCaCl2,
+    // ── Micros que o laudo trouxe; fora do mapa = não analisado ───
+    Map<String, double>? teoresMicros,
   }) = _AnaliseEntity;
 
   factory AnaliseEntity.fromJson(Map<String, dynamic> json) =>

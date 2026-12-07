@@ -24,6 +24,8 @@ Antes de alterar qualquer coisa:
 ## Agentes locais
 
 - `.agents/flutter-code-reviewer.md`: revisor senior Flutter/Dart para parecer tecnico. Use quando o pedido mencionar agente revisor, revisao de codigo ou validacao tecnica das mudancas.
+- `.cursor/rules/agente-anti-regressao.mdc`: trava regressao de modulos core, regras de negocio e design emocional. Ler junto com `docs/DESIGN_EMOCIONAL.md` quando a mudanca puder desfazer tela, copy, rota, aba ou salvamento.
+- `.cursor/rules/agente-atualizacao.mdc`: sessao que escreve codigo obsoleto. Um item por vez, com evidencia no analyze, no teste ou no pedido. Codigo atual vence documento antigo.
 - `docs/DESIGN_EMOCIONAL.md`: psicologia e design emocional da interface. Ler quando a tarefa mudar tela, copy ou navegacao.
 
 ## Raiz do app

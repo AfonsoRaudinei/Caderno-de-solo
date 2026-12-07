@@ -197,7 +197,13 @@ class RecomendacaoHtmlMapper {
     final a = r.analise;
     final ctc = a.ctc > 0 ? a.ctc : 1.0;
     double pct(double v) => (v / ctc * 100).clamp(0.0, 100.0);
-    final eixos = DisponibilidadeNutrientesCalculator.calcular(a.ph);
+    final ph = PhEmAgua.de(agua: a.phAgua, cacl2: a.phCaCl2);
+    final disponibilidade = ph == null
+        ? '<div style="font-size:13px;color:var(--ink3);">pH em água ou CaCl2 não informado. Gráfico indisponível.</div>'
+        : '''
+<div style="font-size:13px;color:var(--ink3);margin-bottom:6px;">pH do solo: <strong style="color:var(--blue);font-size:16px;">${_fmt(ph.valor, 1)}</strong> <span style="font-size:12px;">(${ph.descricao})</span></div>
+    <div style="font-size:11px;color:var(--red);font-weight:500;margin-bottom:20px;">Al = Toxicidade — quanto maior, pior</div>
+    <div class="radar-wrap">${_radarSvg(DisponibilidadeNutrientesCalculator.calcular(ph.valor))}</div>''';
     final alPct = pct(a.al);
 
     return '''
@@ -207,9 +213,7 @@ class RecomendacaoHtmlMapper {
   <div class="section-desc">Visao integrada da fertilidade e ocupacao da CTC.</div>
   <div class="big-card">
     <div style="font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px;">Disponibilidade de Nutrientes</div>
-    <div style="font-size:13px;color:var(--ink3);margin-bottom:6px;">pH do solo: <strong style="color:var(--blue);font-size:16px;">${_fmt(a.ph, 1)}</strong> <span style="font-size:12px;">(CaCl2)</span></div>
-    <div style="font-size:11px;color:var(--red);font-weight:500;margin-bottom:20px;">Al = Toxicidade — quanto maior, pior</div>
-    <div class="radar-wrap">${_radarSvg(eixos)}</div>
+    $disponibilidade
   </div>
   <div class="big-card" style="margin-top:14px;">
     <div style="font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">Ocupacao da CTC</div>
@@ -689,9 +693,22 @@ class RecomendacaoHtmlMapper {
   static String _microCard(MicroResultado m) {
     final nome = _microNome(m.elemento);
     final cor = _microCor(m.elemento);
-    final status = m.deficiente ? 'Deficiente' : 'Adequado';
-    final pillClass = m.deficiente ? 'pill-red' : 'pill-green';
-    final gradPct = _microGradPct(m.valorAtual, m.nc);
+    final status = !m.analisado
+        ? 'Nao analisado'
+        : m.deficiente
+            ? 'Deficiente'
+            : 'Adequado';
+    final pillClass = !m.analisado
+        ? 'pill-orange'
+        : m.deficiente
+            ? 'pill-red'
+            : 'pill-green';
+    final teor = m.analisado
+        ? '${_fmt(m.valorAtual, 2)} <span class="u">mg/dm3</span>'
+        : '—';
+    final marcador = m.analisado
+        ? '<div class="grad-marker" style="left:${_microGradPct(m.valorAtual, m.nc).toStringAsFixed(1)}%;"></div>'
+        : '';
     final ncLabel = 'NC ${_fmt(m.nc, m.nc < 1 ? 2 : 1)}';
     final warns = m.avisosNutriente
         .map((w) => '<div class="micro-warn">${_esc(w)}</div>')
@@ -705,10 +722,10 @@ class RecomendacaoHtmlMapper {
     <div class="micro-dot" style="background:$cor;"></div>
     <div class="micro-name">$nome</div>
     <span class="micro-status-pill"><span class="pill $pillClass">$status</span></span>
-    <div class="micro-val">${_fmt(m.valorAtual, 2)} <span class="u">mg/dm3</span></div>
+    <div class="micro-val">$teor</div>
   </div>
   <div class="micro-nc">NC: ${_fmt(m.nc, 2)} mg/dm3</div>
-  <div class="grad-bar"><div class="grad-marker" style="left:${gradPct.toStringAsFixed(1)}%;"></div></div>
+  <div class="grad-bar">$marcador</div>
   <div class="grad-scale"><span>Def.</span><span>Baixo</span><span>$ncLabel</span><span>Adequado</span><span>Alto</span></div>
   $warns
   <div class="micro-doses">
@@ -720,14 +737,7 @@ class RecomendacaoHtmlMapper {
 
   static (String, String) _microColuna(MicroResultado m, bool solo) {
     final via = m.via.toLowerCase();
-    final naoAnalisado = m.avisosNutriente.any(
-      (a) =>
-          a.toLowerCase().contains('nao analisado') ||
-          a.toLowerCase().contains('não analisado') ||
-          a.toLowerCase().contains('sem teor'),
-    );
-
-    if (naoAnalisado || m.doseProdutoLabel == 'Não analisado') {
+    if (!m.analisado && m.dose <= 0) {
       return ('Nao analisado', ' na');
     }
 

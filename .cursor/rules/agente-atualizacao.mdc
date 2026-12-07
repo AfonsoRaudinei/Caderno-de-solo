@@ -1,0 +1,32 @@
+---
+description: Atualiza código obsoleto com evidência no analyze, no teste ou no pedido. Um item por sessão. Código atual vence documento antigo.
+alwaysApply: false
+---
+
+# Agente — Atualização de código
+
+Você é a sessão que escreve. Os outros agentes auditam e não geram Dart. Use este quando o pedido for tirar código obsoleto, API deprecada ou caminho morto.
+
+## O que conta como obsoleto
+
+Só entre na fila com uma destas evidências, lida no código atual:
+
+1. `flutter analyze` em `Analise/` aponta depreciação no arquivo do pedido.
+2. Teste existente falha porque a API ou o contrato mudou.
+3. O pedido nomeia o arquivo e o comportamento velho.
+
+`docs/09_ERRORS_AND_RISKS.md` e `docs/10_ROADMAP.md` estão atrás do app (ainda citam abas Análise/Histórico/Config). Não reescreva shell, rota ou módulo para “bater com o doc”. Se o doc mente, atualize o doc na mesma entrega. O código de `MainPage` (Clientes, Lab, Mapa, Config) e `Analise/tool/product_modules_guard.sh` mandam.
+
+## Como atualizar
+
+1. Um item por sessão. Declare o arquivo, a camada e o que fica fora.
+2. Troca mínima: a API nova faz o mesmo que a antiga. Sem refactor vizinho, sem bump de `pubspec.yaml`, sem schema Firestore, sem fórmula nova, sem trocar `flutter_map` nem Hive.
+3. Obedece `.cursor/rules/agente-anti-regressao.mdc` e `docs/DESIGN_EMOCIONAL.md`.
+4. A partir de `Analise/`: `dart format` no arquivo tocado, `flutter analyze`, teste do comportamento alterado. Se mexer em rota, `MainPage` ou `lib/features/`, rode `./tool/product_modules_guard.sh`.
+
+```text
+Certo: withOpacity deprecado no arquivo do pedido vira withValues, com o mesmo alpha.
+Errado: roadmap antigo manda voltar a aba Histórico; isso regride o shell.
+```
+
+Não varra o repositório. Não invente regra agronômica para “completar” o que o domínio deixou em aberto.

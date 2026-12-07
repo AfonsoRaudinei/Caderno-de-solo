@@ -56,6 +56,8 @@ class CalculoCalagemResultado {
     required this.y,
     required this.usaSegundoCalcario,
     required this.resumoCalculo,
+    required this.caO,
+    required this.mgO,
   });
 
   final String metodo;
@@ -72,6 +74,10 @@ class CalculoCalagemResultado {
   final double? y;
   final bool usaSegundoCalcario;
   final String resumoCalculo;
+
+  /// CaO e MgO (%) usados na dose, já ponderados quando há dois calcários.
+  final double caO;
+  final double mgO;
 }
 
 class CalcularCalagemCalculosUsecase {
@@ -313,6 +319,8 @@ class CalcularCalagemCalculosUsecase {
     }
 
     return CalculoCalagemResultado(
+      caO: caO,
+      mgO: mgO,
       metodo: metodo,
       referencia: referencia,
       tipoCalcario: tipoCalcario,

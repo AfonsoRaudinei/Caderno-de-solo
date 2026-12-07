@@ -52,7 +52,12 @@ mixin _$AnaliseEntity {
       throw _privateConstructorUsedError; // ── Enxofre por camada ────────────────────────────────────────
   double? get s2040 => throw _privateConstructorUsedError;
   double? get silte => throw _privateConstructorUsedError;
-  double? get areiaTotal => throw _privateConstructorUsedError;
+  double? get areiaTotal =>
+      throw _privateConstructorUsedError; // ── pH por método (SMP não entra) ─────────────────────────────
+  double? get phAgua => throw _privateConstructorUsedError;
+  double? get phCaCl2 =>
+      throw _privateConstructorUsedError; // ── Micros que o laudo trouxe; fora do mapa = não analisado ───
+  Map<String, double>? get teoresMicros => throw _privateConstructorUsedError;
 
   /// Serializes this AnaliseEntity to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -101,7 +106,10 @@ abstract class $AnaliseEntityCopyWith<$Res> {
       double? pRem,
       double? s2040,
       double? silte,
-      double? areiaTotal});
+      double? areiaTotal,
+      double? phAgua,
+      double? phCaCl2,
+      Map<String, double>? teoresMicros});
 }
 
 /// @nodoc
@@ -150,6 +158,9 @@ class _$AnaliseEntityCopyWithImpl<$Res, $Val extends AnaliseEntity>
     Object? s2040 = freezed,
     Object? silte = freezed,
     Object? areiaTotal = freezed,
+    Object? phAgua = freezed,
+    Object? phCaCl2 = freezed,
+    Object? teoresMicros = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -276,6 +287,18 @@ class _$AnaliseEntityCopyWithImpl<$Res, $Val extends AnaliseEntity>
           ? _value.areiaTotal
           : areiaTotal // ignore: cast_nullable_to_non_nullable
               as double?,
+      phAgua: freezed == phAgua
+          ? _value.phAgua
+          : phAgua // ignore: cast_nullable_to_non_nullable
+              as double?,
+      phCaCl2: freezed == phCaCl2
+          ? _value.phCaCl2
+          : phCaCl2 // ignore: cast_nullable_to_non_nullable
+              as double?,
+      teoresMicros: freezed == teoresMicros
+          ? _value.teoresMicros
+          : teoresMicros // ignore: cast_nullable_to_non_nullable
+              as Map<String, double>?,
     ) as $Val);
   }
 }
@@ -319,7 +342,10 @@ abstract class _$$AnaliseEntityImplCopyWith<$Res>
       double? pRem,
       double? s2040,
       double? silte,
-      double? areiaTotal});
+      double? areiaTotal,
+      double? phAgua,
+      double? phCaCl2,
+      Map<String, double>? teoresMicros});
 }
 
 /// @nodoc
@@ -366,6 +392,9 @@ class __$$AnaliseEntityImplCopyWithImpl<$Res>
     Object? s2040 = freezed,
     Object? silte = freezed,
     Object? areiaTotal = freezed,
+    Object? phAgua = freezed,
+    Object? phCaCl2 = freezed,
+    Object? teoresMicros = freezed,
   }) {
     return _then(_$AnaliseEntityImpl(
       id: null == id
@@ -492,6 +521,18 @@ class __$$AnaliseEntityImplCopyWithImpl<$Res>
           ? _value.areiaTotal
           : areiaTotal // ignore: cast_nullable_to_non_nullable
               as double?,
+      phAgua: freezed == phAgua
+          ? _value.phAgua
+          : phAgua // ignore: cast_nullable_to_non_nullable
+              as double?,
+      phCaCl2: freezed == phCaCl2
+          ? _value.phCaCl2
+          : phCaCl2 // ignore: cast_nullable_to_non_nullable
+              as double?,
+      teoresMicros: freezed == teoresMicros
+          ? _value._teoresMicros
+          : teoresMicros // ignore: cast_nullable_to_non_nullable
+              as Map<String, double>?,
     ));
   }
 }
@@ -530,7 +571,11 @@ class _$AnaliseEntityImpl implements _AnaliseEntity {
       this.pRem,
       this.s2040,
       this.silte,
-      this.areiaTotal});
+      this.areiaTotal,
+      this.phAgua,
+      this.phCaCl2,
+      final Map<String, double>? teoresMicros})
+      : _teoresMicros = teoresMicros;
 
   factory _$AnaliseEntityImpl.fromJson(Map<String, dynamic> json) =>
       _$$AnaliseEntityImplFromJson(json);
@@ -599,10 +644,26 @@ class _$AnaliseEntityImpl implements _AnaliseEntity {
   final double? silte;
   @override
   final double? areiaTotal;
+// ── pH por método (SMP não entra) ─────────────────────────────
+  @override
+  final double? phAgua;
+  @override
+  final double? phCaCl2;
+// ── Micros que o laudo trouxe; fora do mapa = não analisado ───
+  final Map<String, double>? _teoresMicros;
+// ── Micros que o laudo trouxe; fora do mapa = não analisado ───
+  @override
+  Map<String, double>? get teoresMicros {
+    final value = _teoresMicros;
+    if (value == null) return null;
+    if (_teoresMicros is EqualUnmodifiableMapView) return _teoresMicros;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
 
   @override
   String toString() {
-    return 'AnaliseEntity(id: $id, nome: $nome, consultor: $consultor, fazenda: $fazenda, talhao: $talhao, localizacao: $localizacao, cultura: $cultura, ph: $ph, mo: $mo, p: $p, k: $k, ca: $ca, mg: $mg, hAl: $hAl, al: $al, s: $s, b: $b, cu: $cu, fe: $fe, mn: $mn, zn: $zn, sb: $sb, ctc: $ctc, vPercent: $vPercent, argila: $argila, pMehlich: $pMehlich, pResina: $pResina, pRem: $pRem, s2040: $s2040, silte: $silte, areiaTotal: $areiaTotal)';
+    return 'AnaliseEntity(id: $id, nome: $nome, consultor: $consultor, fazenda: $fazenda, talhao: $talhao, localizacao: $localizacao, cultura: $cultura, ph: $ph, mo: $mo, p: $p, k: $k, ca: $ca, mg: $mg, hAl: $hAl, al: $al, s: $s, b: $b, cu: $cu, fe: $fe, mn: $mn, zn: $zn, sb: $sb, ctc: $ctc, vPercent: $vPercent, argila: $argila, pMehlich: $pMehlich, pResina: $pResina, pRem: $pRem, s2040: $s2040, silte: $silte, areiaTotal: $areiaTotal, phAgua: $phAgua, phCaCl2: $phCaCl2, teoresMicros: $teoresMicros)';
   }
 
   @override
@@ -645,7 +706,11 @@ class _$AnaliseEntityImpl implements _AnaliseEntity {
             (identical(other.s2040, s2040) || other.s2040 == s2040) &&
             (identical(other.silte, silte) || other.silte == silte) &&
             (identical(other.areiaTotal, areiaTotal) ||
-                other.areiaTotal == areiaTotal));
+                other.areiaTotal == areiaTotal) &&
+            (identical(other.phAgua, phAgua) || other.phAgua == phAgua) &&
+            (identical(other.phCaCl2, phCaCl2) || other.phCaCl2 == phCaCl2) &&
+            const DeepCollectionEquality()
+                .equals(other._teoresMicros, _teoresMicros));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -682,7 +747,10 @@ class _$AnaliseEntityImpl implements _AnaliseEntity {
         pRem,
         s2040,
         silte,
-        areiaTotal
+        areiaTotal,
+        phAgua,
+        phCaCl2,
+        const DeepCollectionEquality().hash(_teoresMicros)
       ]);
 
   /// Create a copy of AnaliseEntity
@@ -733,7 +801,10 @@ abstract class _AnaliseEntity implements AnaliseEntity {
       final double? pRem,
       final double? s2040,
       final double? silte,
-      final double? areiaTotal}) = _$AnaliseEntityImpl;
+      final double? areiaTotal,
+      final double? phAgua,
+      final double? phCaCl2,
+      final Map<String, double>? teoresMicros}) = _$AnaliseEntityImpl;
 
   factory _AnaliseEntity.fromJson(Map<String, dynamic> json) =
       _$AnaliseEntityImpl.fromJson;
@@ -801,7 +872,15 @@ abstract class _AnaliseEntity implements AnaliseEntity {
   @override
   double? get silte;
   @override
-  double? get areiaTotal;
+  double?
+      get areiaTotal; // ── pH por método (SMP não entra) ─────────────────────────────
+  @override
+  double? get phAgua;
+  @override
+  double?
+      get phCaCl2; // ── Micros que o laudo trouxe; fora do mapa = não analisado ───
+  @override
+  Map<String, double>? get teoresMicros;
 
   /// Create a copy of AnaliseEntity
   /// with the given fields replaced by the non-null parameter values.

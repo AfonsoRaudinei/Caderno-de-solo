@@ -64,6 +64,8 @@ Se nao for possivel executar, declare exatamente o motivo na resposta final.
 
 Nao apague nem deixe de mergear de volta: `clientes`, `analise`, `laboratorio`, `mapa`, `config`, `main`, `auth`.
 Branches de experimento que omitirem `clientes` nao podem gerar IPA nem passar no quality gate.
+Mudanca que possa desfazer modulo, rota, aba, salvamento ou o padrao de `docs/DESIGN_EMOCIONAL.md` passa pelo agente `.cursor/rules/agente-anti-regressao.mdc`.
+Pedido para tirar codigo obsoleto ou API deprecada passa pelo agente `.cursor/rules/agente-atualizacao.mdc`: um item por sessao, sem varrer o repositorio.
 
 ## Perfil De Trabalho
 

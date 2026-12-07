@@ -6,6 +6,7 @@ import 'package:soloforte/domain/formulas/micronutrientes_engine.dart';
 import 'package:soloforte/domain/models/calibracao_profile.dart';
 import 'package:soloforte/domain/models/diagnostico_recomendacao.dart';
 import 'package:soloforte/domain/services/recommendation_input_normalizer.dart';
+import 'package:soloforte/domain/usecases/aplicar_calculos_referencia_usecase.dart';
 import 'package:soloforte/domain/usecases/recomendacao_engine.dart';
 import 'package:soloforte/domain/value_objects/valor_nutriente.dart';
 
@@ -17,6 +18,7 @@ class CalcularRecomendacaoCompletaUsecase {
     required CalibracaoProfile calibracao,
     required List<Map<String, dynamic>> tabelas,
     String? labelAnalise,
+    CalculosReferencia? referencia,
   }) {
     final avisos = <String>[];
     final input = const RecommendationInputNormalizer().normalize(
@@ -36,6 +38,9 @@ class CalcularRecomendacaoCompletaUsecase {
         tabelas: tabelas,
         labelAnalise: labelAnalise,
       );
+      if (referencia != null) {
+        base = const AplicarCalculosReferenciaUsecase()(base, referencia);
+      }
     } catch (e) {
       return RecomendacaoResult(
         recomendacao: null,
@@ -51,6 +56,7 @@ class CalcularRecomendacaoCompletaUsecase {
       analise: analise,
       calibracao: calibracao,
       status: status,
+      jaCalculados: {for (final micro in base.micros) micro.elemento},
     );
     final doseEnxofre = EnxofreFormula.calcular(analise);
 
@@ -80,6 +86,7 @@ class CalcularRecomendacaoCompletaUsecase {
             final via = _string(cfg['viaAplicacao'], 'Solo');
             todosMicrosBase.add(MicroResultado(
               elemento: s,
+              analisado: false,
               valorAtual: 0,
               nc: _numNullable(cfg['ncSolo']) ?? 0,
               dose: 0,
@@ -91,16 +98,6 @@ class CalcularRecomendacaoCompletaUsecase {
               doseProdutoLabel: 'Não analisado',
               avisosNutriente: ['$s não analisado — dose não calculada.'],
             ));
-          } else {
-            // Atualiza o existente que foi gerado com avisos
-            final i = todosMicrosBase.indexWhere((m) => m.elemento == s);
-            todosMicrosBase[i] = todosMicrosBase[i].copyWith(
-              avisosNutriente: [
-                ...todosMicrosBase[i].avisosNutriente,
-                '$s não analisado — dose não calculada.'
-              ],
-              doseProdutoLabel: 'Não analisado',
-            );
           }
         }
       }
@@ -234,6 +231,7 @@ class CalcularRecomendacaoCompletaUsecase {
     required AnaliseCompleta analise,
     required CalibracaoProfile calibracao,
     required Map<String, StatusNutriente> status,
+    required Set<String> jaCalculados,
   }) {
     final microsCard = calibracao.parametrosCards['micros'];
     if (microsCard is! Map) {
@@ -247,6 +245,8 @@ class CalcularRecomendacaoCompletaUsecase {
     final extras = <MicroResultado>[];
     final avisos = <String>[];
     for (final simbolo in const <String>['Ni', 'Mo', 'Se']) {
+      // O motor já gerou o cartão deste elemento: não duplicar.
+      if (jaCalculados.contains(simbolo)) continue;
       final cfgRaw = elementosRaw[simbolo];
       if (cfgRaw is! Map) continue;
       final cfg = Map<String, dynamic>.from(
@@ -310,6 +310,7 @@ class CalcularRecomendacaoCompletaUsecase {
       extras.add(
         MicroResultado(
           elemento: simbolo,
+          analisado: valorAtual.isValido,
           valorAtual: valorAtual.isValido ? valorAtual.valor! : 0.0,
           nc: nc ?? 0.0,
           dose: doseElemento,
@@ -510,6 +511,9 @@ class CalcularRecomendacaoCompletaUsecase {
   }
 
   DiagnosticoNutriente _diagnosticoMicro(MicroResultado micro) {
+    if (!micro.analisado) {
+      return _diagnosticoBloqueado('${micro.elemento} não analisado.');
+    }
     if (micro.valorAtual > micro.nc * 1.5) {
       return DiagnosticoNutriente(
         status: DiagnosticoStatus.alto,

@@ -121,11 +121,12 @@ class CalcularMicronutrientesRecomendacaoUsecase {
     String? grupoId,
   }) {
     final valorAtual = _valorMicroAnalise(simbolo, analise);
+    final analisado = analise.teoresMicros?.containsKey(simbolo) ?? true;
     final nc = _num(elemento[legacyNcKey]);
-    final deficit = calcularDeficitMicronutriente(
-      nivelCritico: nc,
-      teorAtual: valorAtual,
-    );
+    // Sem teor no laudo não há déficit medido.
+    final deficit = analisado
+        ? calcularDeficitMicronutriente(nivelCritico: nc, teorAtual: valorAtual)
+        : 0.0;
     final prod = producaoTha ?? 0;
     final extracao = calcularExtracaoMicronutriente(
       producaoTha: prod,
@@ -163,12 +164,17 @@ class CalcularMicronutrientesRecomendacaoUsecase {
       eficienciaTs: eficienciaTs,
     );
 
-    final doseElemento = doseElementoPorVia(
-      via: via,
-      correcaoSoloGHa: correcaoSolo,
-      necessidadeGHa: necessidade,
-      deficit: deficit,
-    );
+    // Correção no solo exige teor medido. Foliar e TS partem da necessidade
+    // da planta e continuam valendo.
+    final semBaseNoSolo = !analisado && via == 'Solo';
+    final doseElemento = semBaseNoSolo
+        ? 0.0
+        : doseElementoPorVia(
+            via: via,
+            correcaoSoloGHa: correcaoSolo,
+            necessidadeGHa: necessidade,
+            deficit: deficit,
+          );
 
     final concentracao = _num(elemento['concentracaoFonte']);
     final unidadeConc = _string(elemento['concentracaoUnidade'], fallback: '%');
@@ -183,7 +189,12 @@ class CalcularMicronutrientesRecomendacaoUsecase {
       eficienciaPercent: eficienciaAplicada,
     );
 
-    final avisos = <String>[];
+    final avisos = <String>[
+      if (semBaseNoSolo)
+        '$simbolo não analisado — dose não calculada.'
+      else if (!analisado)
+        '$simbolo não analisado no solo — dose pela necessidade da planta.',
+    ];
     final memoria = <String>[
       'Grupo: $nomeGrupo',
       'NC: ${_fmt(nc)} ${_string(elemento['ncUnidade'], fallback: 'mg/dm³')}',
@@ -211,12 +222,14 @@ class CalcularMicronutrientesRecomendacaoUsecase {
     }
 
     final doseAntesLimites = doseComercial;
-    doseComercial = aplicarLimitesDoseComercial(
-      doseComercialGHa: doseComercial,
-      doseMinima: doseMin,
-      doseMaxima: doseMax,
-    );
-    if (doseMin > 0 && doseAntesLimites < doseMin) {
+    if (!semBaseNoSolo) {
+      doseComercial = aplicarLimitesDoseComercial(
+        doseComercialGHa: doseComercial,
+        doseMinima: doseMin,
+        doseMaxima: doseMax,
+      );
+    }
+    if (!semBaseNoSolo && doseMin > 0 && doseAntesLimites < doseMin) {
       avisos.add('Dose ajustada ao mínimo cadastrado (${_fmt(doseMin)} g/ha).');
       memoria.add('Ajuste dose mínima: ${_fmt(doseMin)} g/ha');
     }
@@ -245,13 +258,14 @@ class CalcularMicronutrientesRecomendacaoUsecase {
         necessidadeNutriente: necessidade,
         dose: 0,
         unidade: 'g/ha',
-        deficiente: valorAtual < nc,
+        analisado: analisado,
+        deficiente: analisado && valorAtual < nc,
         via: via,
         fonte: fonteGrupo.isNotEmpty
             ? fonteGrupo
             : _string(elemento['fonteSolo'] ?? elemento['fonteFoliar']),
         doseProduto: 0,
-        doseProdutoLabel: 'Sem necessidade',
+        doseProdutoLabel: analisado ? 'Sem necessidade' : 'Não analisado',
         referencia: _string(elemento['referenciaNc']),
         avisosNutriente: avisos,
         memoriaCalculo: memoria,
@@ -281,7 +295,8 @@ class CalcularMicronutrientesRecomendacaoUsecase {
       necessidadeNutriente: necessidade,
       dose: doseElemento,
       unidade: 'g/ha',
-      deficiente: valorAtual < nc,
+      analisado: analisado,
+      deficiente: analisado && valorAtual < nc,
       via: via,
       fonte: fonteGrupo.isNotEmpty
           ? fonteGrupo
@@ -333,6 +348,8 @@ class CalcularMicronutrientesRecomendacaoUsecase {
   }
 
   double _valorMicroAnalise(String simbolo, AnaliseEntity analise) {
+    final informado = analise.teoresMicros?[simbolo];
+    if (informado != null) return informado;
     switch (simbolo) {
       case 'B':
         return analise.b;

@@ -22,6 +22,7 @@ void main() {
         localizacao: 'Cidade / UF',
         cultura: 'Soja',
         ph: 5.8,
+        phCaCl2: 5.8,
         mo: 30,
         p: 5.63,
         k: 0.26,

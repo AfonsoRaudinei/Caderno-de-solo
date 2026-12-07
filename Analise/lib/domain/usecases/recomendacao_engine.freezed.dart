@@ -210,6 +210,7 @@ abstract class _RelacoesK implements RelacoesK {
 /// @nodoc
 mixin _$MicroResultado {
   /// Símbolo do elemento (ex: 'Zn', 'B', 'Cu')
+  bool get analisado => throw _privateConstructorUsedError;
   String get elemento => throw _privateConstructorUsedError;
 
   /// Teor atual na análise
@@ -280,7 +281,8 @@ abstract class $MicroResultadoCopyWith<$Res> {
       _$MicroResultadoCopyWithImpl<$Res, MicroResultado>;
   @useResult
   $Res call(
-      {String elemento,
+      {bool analisado,
+      String elemento,
       double valorAtual,
       double nc,
       double deficit,
@@ -323,6 +325,7 @@ class _$MicroResultadoCopyWithImpl<$Res, $Val extends MicroResultado>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? analisado = null,
     Object? elemento = null,
     Object? valorAtual = null,
     Object? nc = null,
@@ -351,6 +354,10 @@ class _$MicroResultadoCopyWithImpl<$Res, $Val extends MicroResultado>
     Object? doseMaxima = null,
   }) {
     return _then(_value.copyWith(
+      analisado: null == analisado
+          ? _value.analisado
+          : analisado // ignore: cast_nullable_to_non_nullable
+              as bool,
       elemento: null == elemento
           ? _value.elemento
           : elemento // ignore: cast_nullable_to_non_nullable
@@ -468,7 +475,8 @@ abstract class _$$MicroResultadoImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String elemento,
+      {bool analisado,
+      String elemento,
       double valorAtual,
       double nc,
       double deficit,
@@ -509,6 +517,7 @@ class __$$MicroResultadoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? analisado = null,
     Object? elemento = null,
     Object? valorAtual = null,
     Object? nc = null,
@@ -537,6 +546,10 @@ class __$$MicroResultadoImplCopyWithImpl<$Res>
     Object? doseMaxima = null,
   }) {
     return _then(_$MicroResultadoImpl(
+      analisado: null == analisado
+          ? _value.analisado
+          : analisado // ignore: cast_nullable_to_non_nullable
+              as bool,
       elemento: null == elemento
           ? _value.elemento
           : elemento // ignore: cast_nullable_to_non_nullable
@@ -649,7 +662,8 @@ class __$$MicroResultadoImplCopyWithImpl<$Res>
 
 class _$MicroResultadoImpl implements _MicroResultado {
   const _$MicroResultadoImpl(
-      {required this.elemento,
+      {this.analisado = true,
+      required this.elemento,
       required this.valorAtual,
       required this.nc,
       this.deficit = 0,
@@ -679,6 +693,9 @@ class _$MicroResultadoImpl implements _MicroResultado {
         _memoriaCalculo = memoriaCalculo;
 
   /// Símbolo do elemento (ex: 'Zn', 'B', 'Cu')
+  @override
+  @JsonKey()
+  final bool analisado;
   @override
   final String elemento;
 
@@ -789,7 +806,7 @@ class _$MicroResultadoImpl implements _MicroResultado {
 
   @override
   String toString() {
-    return 'MicroResultado(elemento: $elemento, valorAtual: $valorAtual, nc: $nc, deficit: $deficit, correcaoSolo: $correcaoSolo, producaoTha: $producaoTha, extracao: $extracao, exportacao: $exportacao, regraUtilizada: $regraUtilizada, eficienciaAplicada: $eficienciaAplicada, necessidadeNutriente: $necessidadeNutriente, dose: $dose, unidade: $unidade, deficiente: $deficiente, via: $via, fonte: $fonte, doseProduto: $doseProduto, doseProdutoLabel: $doseProdutoLabel, referencia: $referencia, avisosNutriente: $avisosNutriente, memoriaCalculo: $memoriaCalculo, grupoNome: $grupoNome, grupoId: $grupoId, concentracaoUnidade: $concentracaoUnidade, doseMinima: $doseMinima, doseMaxima: $doseMaxima)';
+    return 'MicroResultado(analisado: $analisado, elemento: $elemento, valorAtual: $valorAtual, nc: $nc, deficit: $deficit, correcaoSolo: $correcaoSolo, producaoTha: $producaoTha, extracao: $extracao, exportacao: $exportacao, regraUtilizada: $regraUtilizada, eficienciaAplicada: $eficienciaAplicada, necessidadeNutriente: $necessidadeNutriente, dose: $dose, unidade: $unidade, deficiente: $deficiente, via: $via, fonte: $fonte, doseProduto: $doseProduto, doseProdutoLabel: $doseProdutoLabel, referencia: $referencia, avisosNutriente: $avisosNutriente, memoriaCalculo: $memoriaCalculo, grupoNome: $grupoNome, grupoId: $grupoId, concentracaoUnidade: $concentracaoUnidade, doseMinima: $doseMinima, doseMaxima: $doseMaxima)';
   }
 
   @override
@@ -797,6 +814,8 @@ class _$MicroResultadoImpl implements _MicroResultado {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$MicroResultadoImpl &&
+            (identical(other.analisado, analisado) ||
+                other.analisado == analisado) &&
             (identical(other.elemento, elemento) ||
                 other.elemento == elemento) &&
             (identical(other.valorAtual, valorAtual) ||
@@ -847,6 +866,7 @@ class _$MicroResultadoImpl implements _MicroResultado {
   @override
   int get hashCode => Object.hashAll([
         runtimeType,
+        analisado,
         elemento,
         valorAtual,
         nc,
@@ -887,7 +907,8 @@ class _$MicroResultadoImpl implements _MicroResultado {
 
 abstract class _MicroResultado implements MicroResultado {
   const factory _MicroResultado(
-      {required final String elemento,
+      {final bool analisado,
+      required final String elemento,
       required final double valorAtual,
       required final double nc,
       final double deficit,
@@ -915,6 +936,8 @@ abstract class _MicroResultado implements MicroResultado {
       final double doseMaxima}) = _$MicroResultadoImpl;
 
   /// Símbolo do elemento (ex: 'Zn', 'B', 'Cu')
+  @override
+  bool get analisado;
   @override
   String get elemento;
 

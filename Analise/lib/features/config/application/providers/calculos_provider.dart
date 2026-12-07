@@ -5,6 +5,7 @@ import 'package:soloforte/domain/usecases/calcular_fosforo_calculos_usecase.dart
 import 'package:soloforte/domain/usecases/calcular_gesso_calculos_usecase.dart';
 import 'package:soloforte/features/analise/application/providers/analise_provider.dart';
 import 'package:soloforte/features/analise/domain/entities/analise_solo.dart';
+import 'package:soloforte/features/config/application/services/calculos_referencia_service.dart';
 import 'package:soloforte/features/laboratorio/application/providers/calibracao_controller.dart';
 import 'package:soloforte/features/config/presentation/calculos/analise_normalizada.dart';
 import 'package:soloforte/features/config/presentation/calculos/calculos_normalizador.dart';
@@ -158,24 +159,7 @@ class CalculosNotifier extends StateNotifier<CalculosState> {
     CalibracaoProfile calibracao,
   ) {
     return _calcularCalagem(
-      analise: CalculoCalagemAnaliseInput(
-        id: media.id,
-        label: media.label,
-        talhao: media.talhao,
-        laboratorio: media.laboratorio,
-        phCaCl2: media.phCaCl2,
-        materiaOrganica: media.materiaOrganica,
-        ca: media.ca,
-        mg: media.mg,
-        k: media.k,
-        hAl: media.hAl,
-        al: media.al,
-        ctc: media.ctc,
-        vPercent: media.vPercent,
-        p: _pParaCalculo(media, calibracao),
-        argila: media.argila,
-        pRem: media.pRem,
-      ),
+      analise: entradaDeCalculo(media, calibracao),
       calibracao: calibracao,
     );
   }
@@ -185,24 +169,7 @@ class CalculosNotifier extends StateNotifier<CalculosState> {
     CalibracaoProfile calibracao,
   ) {
     return _calcularGesso(
-      analise: CalculoCalagemAnaliseInput(
-        id: media.id,
-        label: media.label,
-        talhao: media.talhao,
-        laboratorio: media.laboratorio,
-        phCaCl2: media.phCaCl2,
-        materiaOrganica: media.materiaOrganica,
-        ca: media.ca,
-        mg: media.mg,
-        k: media.k,
-        hAl: media.hAl,
-        al: media.al,
-        ctc: media.ctc,
-        vPercent: media.vPercent,
-        p: _pParaCalculo(media, calibracao),
-        argila: media.argila,
-        pRem: media.pRem,
-      ),
+      analise: entradaDeCalculo(media, calibracao),
       calibracao: calibracao,
     );
   }
@@ -212,39 +179,9 @@ class CalculosNotifier extends StateNotifier<CalculosState> {
     CalibracaoProfile calibracao,
   ) {
     return _calcularFosforo(
-      analise: CalculoCalagemAnaliseInput(
-        id: media.id,
-        label: media.label,
-        talhao: media.talhao,
-        laboratorio: media.laboratorio,
-        phCaCl2: media.phCaCl2,
-        materiaOrganica: media.materiaOrganica,
-        ca: media.ca,
-        mg: media.mg,
-        k: media.k,
-        hAl: media.hAl,
-        al: media.al,
-        ctc: media.ctc,
-        vPercent: media.vPercent,
-        p: _pParaCalculo(media, calibracao),
-        argila: media.argila,
-        pRem: media.pRem,
-      ),
+      analise: entradaDeCalculo(media, calibracao),
       calibracao: calibracao,
     );
-  }
-
-  double? _pParaCalculo(
-    AnaliseNormalizada media,
-    CalibracaoProfile calibracao,
-  ) {
-    final fosforo = calibracao.parametrosCards['fosforo'];
-    final referencia =
-        fosforo is Map ? fosforo['referencia']?.toString() ?? '' : '';
-    if (referencia == 'IAC Bol.100') {
-      return media.pResina ?? media.pMehlich;
-    }
-    return media.pMehlich ?? media.pResina;
   }
 }
 

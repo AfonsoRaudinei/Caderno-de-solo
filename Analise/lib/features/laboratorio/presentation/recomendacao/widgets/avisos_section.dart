@@ -7,9 +7,14 @@ import 'package:soloforte/domain/usecases/recomendacao_engine.dart';
 import 'package:soloforte/features/laboratorio/presentation/recomendacao/recomendacao_header_footer.dart';
 
 class RecomendacaoIdentificacaoSection extends StatelessWidget {
-  const RecomendacaoIdentificacaoSection({super.key, required this.resultado});
+  const RecomendacaoIdentificacaoSection({
+    super.key,
+    required this.resultado,
+    this.produtor = '',
+  });
 
   final ResultadoRecomendacao resultado;
+  final String produtor;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +25,10 @@ class RecomendacaoIdentificacaoSection extends StatelessWidget {
       child: Column(
         children: [
           _buildInfoRow('Identificação', analise.id),
-          _buildInfoRow('Nome do produtor', analise.nome),
+          _buildInfoRow(
+            'Nome do produtor',
+            produtor.trim().isEmpty ? 'Não informado' : produtor.trim(),
+          ),
           _buildInfoRow(
             'Fazenda',
             rotuloFazenda(
@@ -45,9 +53,17 @@ class RecomendacaoIdentificacaoSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('$label: ', style: AppTextStyles.label),
-          Text(value, style: AppTextStyles.body),
+          Expanded(
+            child: Text(
+              value,
+              style: AppTextStyles.body,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );

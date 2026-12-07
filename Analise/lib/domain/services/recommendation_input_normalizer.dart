@@ -190,6 +190,22 @@ class RecommendationInputNormalizer {
         localizacao: analise.descricaoLocal ?? '-',
         cultura: analise.cultura,
         ph: ph,
+        phAgua: analise.phAgua.isValido ? analise.phAgua.valor : null,
+        phCaCl2: analise.phCaCl2.isValido ? analise.phCaCl2.valor : null,
+        teoresMicros: <String, double>{
+          for (final micro in <String, ValorNutriente>{
+            'B': analise.b,
+            'Cu': analise.cu,
+            'Fe': analise.fe,
+            'Mn': analise.mn,
+            'Zn': analise.zn,
+            'Mo': analise.mo,
+            'Co': analise.co,
+            'Ni': analise.ni,
+            'Se': analise.se,
+          }.entries)
+            if (micro.value.isValido) micro.key: micro.value.valor!,
+        },
         mo: mo,
         p: LimitesAgronomicos.limitarP(pResult.valorParaEngine),
         k: LimitesAgronomicos.limitarK(k),
